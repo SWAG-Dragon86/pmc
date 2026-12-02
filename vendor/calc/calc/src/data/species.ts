@@ -10474,6 +10474,12 @@ const ZA_PATCH: {[name: string]: DeepPartial<SpeciesData>} = {
 const SV: {[name: string]: SpeciesData} = extend(true, {}, SS, PLA_PATCH, SV_PATCH, ZA_PATCH);
 
 const CHAMPIONS_LIST = [
+  'Grumpig', 'Flygon', 'Zangoose', 'Seviper', 'Kecleon', 'Regirock', 'Regice',
+  'Registeel', 'Latias', 'Latias-Mega', 'Latios', 'Latios-Mega', 'Porygon-Z',
+  'Heatran', 'Heatran-Mega', 'Regigigas', 'Cryogonal', 'Cobalion', 'Terrakion',
+  'Virizion', 'Greninja-Bond', 'Regieleki', 'Regidrago', 'Grafaiai', 'Flamigo',
+  'Dondozo', 'Tatsugiri', 'Tatsugiri-Droopy', 'Tatsugiri-Stretchy',
+  'Tatsugiri-Curly-Mega', 'Tatsugiri-Droopy-Mega', 'Tatsugiri-Stretchy-Mega',
   'Abomasnow',
   'Abomasnow-Mega',
   'Absol',
@@ -10836,6 +10842,10 @@ const CHAMPIONS_LIST = [
 ];
 
 const CHAMPIONS_PATCH: {[name: string]: DeepPartial<SpeciesData>} = {
+  'Heatran-Mega': {abilities: {0: 'Water Compaction'}},
+  'Tatsugiri-Curly-Mega': {abilities: {0: 'Special Order'}},
+  'Tatsugiri-Droopy-Mega': {abilities: {0: 'Special Order'}},
+  'Tatsugiri-Stretchy-Mega': {abilities: {0: 'Special Order'}},
   'Floette-Eternal': {otherFormes: ['Floette-Mega']},
   'Floette-Mega': {baseSpecies: 'Floette-Eternal'},
 };

@@ -149,6 +149,7 @@ const supplement = JSON.parse(
   await readFile("src/data/resource-supplement.json", "utf8"),
 );
 const mc = JSON.parse(await readFile("src/data/mc-manifest.json", "utf8"));
+const md = JSON.parse(await readFile("src/data/md-manifest.json", "utf8"));
 const mcDex = JSON.parse(
   await readFile("src/data/champions-dex-mc.json", "utf8"),
 );
@@ -156,7 +157,7 @@ const mcDexSpecial = JSON.parse(
   await readFile("src/data/champions-dex-mc-special.json", "utf8"),
 );
 Object.assign(mcDex.pokemon, mcDexSpecial.pokemon);
-Object.assign(dictionaries, supplement.translations);
+Object.assign(dictionaries, supplement.translations, md.items);
 // Formats-data is a mod patch, not a complete roster: inherited entries may be absent.
 for (const p of audit.roster) if (!formats[p.id]) formats[p.id] = {};
 // M-C went live before upstream Showdown had flipped these entries from Past/Illegal.
@@ -171,6 +172,45 @@ for (const entry of mc.pokemon) {
   };
 }
 const mcById = Object.fromEntries(mc.pokemon.map((entry) => [entry.id, entry]));
+const mdPoolsPath = "src/data/champions-dex-md.json";
+let mdPools = {};
+try {
+  mdPools = JSON.parse(await readFile(mdPoolsPath, "utf8"));
+} catch (error) {
+  if (error.code !== "ENOENT") throw error;
+}
+const mdDexDirectory = process.argv.find((arg) => arg.startsWith("--md-dex-dir="))?.slice("--md-dex-dir=".length);
+if (process.argv.includes("--refresh-md") || mdDexDirectory) {
+  // The regular Greninja page does not yet identify a Battle Bond learnset.
+  const slugs = new Set(Object.keys(md.pokemon).filter((key) => key !== "greninjabond").map(mdDexSlug));
+  for (const slug of slugs) {
+    const html = mdDexDirectory
+      ? await readFile(resolve(mdDexDirectory, `${slug}.html`), "utf8")
+      : await get(`${md.dexSource}${slug}/`);
+    if (!html.includes("Standard Moves")) continue;
+    const moves = [...html.matchAll(/<td\b[^>]*class="fooinfo"[^>]*>\s*<a\b[^>]*href="\/attackdex-champions\/[^\"]+\.shtml"[^>]*>\s*([^<]+?)\s*<\/a>/g)]
+      .map((match) => id(match[1].replace(/&(?:eacute|#233);/gi, "e")));
+    if (moves.length) mdPools[slug] = [...new Set(moves)].sort();
+  }
+  await save(mdPoolsPath, JSON.stringify(mdPools, null, 2) + "\n");
+}
+function mdDexSlug(key) {
+  const raw = pokedex[key];
+  if (!raw) throw new Error(`Unknown M-D form: ${key}`);
+  return (raw.baseSpecies || raw.name).toLowerCase();
+}
+const pendingRoster = [];
+const mdMoveIds = new Set(Object.keys(md.learnsetAdds));
+for (const key of Object.keys(md.pokemon)) {
+  const pool = mdPools[key] || (key !== "greninjabond" && mdPools[mdDexSlug(key)]);
+  if (!pool?.length || pool.some((move) => !generation.moves.get(move) || !moveBase[move])) {
+    pendingRoster.push(key);
+    continue;
+  }
+  formats[key] = {};
+  learnsets[key] = { learnset: Object.fromEntries(pool.map((move) => [move, ["9M"]])) };
+  pool.forEach((move) => mdMoveIds.add(move));
+}
 const roster = [...audit.roster, ...mc.pokemon];
 const mcMoveIds = new Set(
   mc.pokemon.flatMap((entry) =>
@@ -205,11 +245,14 @@ for (const [key, format] of Object.entries(formats)) {
     missing.push(key);
     continue;
   }
-  const moves = Object.keys(learned).filter(
+  const addedMoves = Object.entries(md.learnsetAdds)
+    .filter(([, species]) => species.includes(key) || (/Mega/.test(raw.forme || "") && species.includes(base)))
+    .map(([move]) => move);
+  const moves = [...new Set([...Object.keys(learned), ...addedMoves])].filter(
     (m) =>
       generation.moves.get(m) &&
       moveBase[m] &&
-      (!movePatch[m]?.isNonstandard || mcMoveIds.has(m)),
+      (!movePatch[m]?.isNonstandard || mcMoveIds.has(m) || mdMoveIds.has(m)),
   );
   if (!moves.length) {
     missing.push(key);
@@ -237,7 +280,7 @@ for (const [key, format] of Object.entries(formats)) {
     zh = `${nameOf(raw.baseSpecies)} ${form}`;
   }
   zh = stateNames[key] || zh;
-  zh = mcById[key]?.zh || zh;
+  zh = md.pokemon[key] || mcById[key]?.zh || zh;
   pokemon.push({
     id: key,
     name: species.name,
@@ -269,6 +312,7 @@ for (const key of moveIds) {
     type: m.type,
     category: m.category,
     power: m.basePower,
+    accuracy: md.moveAccuracy[key] ?? m.accuracy,
     priority: m.priority || 0,
     target: m.target,
     flags: m.flags || {},
@@ -280,7 +324,7 @@ for (const key of moveIds) {
     self: m.self ? { boosts: m.self.boosts } : null,
     secondary: m.secondary
       ? {
-          chance: m.secondary.chance,
+          chance: key === "rockslide" ? 20 : m.secondary.chance,
           boosts: m.secondary.boosts,
           status: m.secondary.status,
           volatileStatus: m.secondary.volatileStatus,
@@ -296,7 +340,7 @@ for (const key of moveIds) {
   };
 }
 const items = [{ id: "", name: "", zh: "不携带道具" }];
-const mcItems = new Set(mc.items.map(id));
+const mcItems = new Set([...mc.items, ...Object.keys(md.items)].map(id));
 for (const [key, rawItem] of Object.entries(itemBase)) {
   if (
     (itemPatch[key]?.isNonstandard && !mcItems.has(key)) ||
@@ -310,7 +354,7 @@ for (const [key, rawItem] of Object.entries(itemBase)) {
   });
 }
 const abilities = [...new Set(pokemon.flatMap((p) => p.abilities))].map(
-  (name) => ({ id: name, name, zh: nameOf(name) }),
+  (name) => ({ id: name, name, zh: name === "Special Order" ? "特别点单" : nameOf(name) }),
 );
 const natures = [...generation.natures].map((n) => ({
   id: n.name,
@@ -321,19 +365,21 @@ const natures = [...generation.natures].map((n) => ({
 }));
 const catalog = {
   meta: {
-    label: `Champions ${mc.gameVersion} · 排位规则 ${mc.regulation}`,
-    status: "live-regulation",
-    gameVersion: mc.gameVersion,
-    regulation: mc.regulation,
-    season: mc.season,
-    effectiveFrom: mc.effectiveFrom,
-    effectiveTo: mc.effectiveTo,
+    label: `Champions ${md.gameVersion} · 排位规则 ${md.regulation}${pendingRoster.length ? "（预览）" : ""}`,
+    status: pendingRoster.length ? "preview-regulation" : "live-regulation",
+    gameVersion: md.gameVersion,
+    regulation: md.regulation,
+    season: md.season,
+    effectiveFrom: md.effectiveFrom,
+    effectiveTo: md.effectiveTo,
     builtAt: new Date().toISOString(),
     source: versions,
-    officialAnnouncement: mc.announcement,
-    rosterSource: mc.rosterSource,
-    dexSource: mc.dexSource,
-    itemsSource: mc.itemsSource,
+    officialAnnouncement: md.announcement,
+    balanceSource: md.balanceSource,
+    rosterSource: md.rosterSource,
+    dexSource: md.dexSource,
+    itemsSource: md.itemsSource,
+    pendingRoster,
     missing,
   },
   pokemon,
@@ -347,11 +393,11 @@ await save(lockPath, JSON.stringify(versions, null, 2));
 await save(
   "public/data-version.json",
   JSON.stringify({
-    version: `mc-${mc.gameVersion}-${versions.calc.commit.slice(0, 8)}`,
+    version: `md-${md.gameVersion}-${createHash("sha256").update(JSON.stringify([pokemon, moves, items])).digest("hex").slice(0, 8)}`,
     status: catalog.meta.status,
-    gameVersion: mc.gameVersion,
-    regulation: mc.regulation,
-    season: mc.season,
+    gameVersion: md.gameVersion,
+    regulation: md.regulation,
+    season: md.season,
   }),
 );
 console.log(
@@ -361,6 +407,7 @@ console.log(
       moves: moveIds.size,
       items: items.length,
       missing,
+      pendingRoster,
       translations: Object.keys(dictById).length,
       sha256: createHash("sha256")
         .update(JSON.stringify(catalog))

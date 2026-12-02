@@ -40,7 +40,8 @@ test('Automatic Friend Guard can be disabled and re-enabled manually',()=>{
 test('Android manifest, settings and share report advertise the same release',()=>{
  const manifest=readFileSync('android/AndroidManifest.xml','utf8'),app=readFileSync('src/App.jsx','utf8');
  const version=manifest.match(/android:versionName="([^"]+)"/)[1];
- assert(app.includes(`安卓离线版 ${version}`));assert(app.includes(`当前版本 ${version}`));
+ assert.equal(JSON.parse(readFileSync('package.json','utf8')).version,version);
+ assert(app.includes('安卓离线版 ${APP_VERSION}'));assert(app.includes('当前版本 ${APP_VERSION}'));
  const s=defaultScene(c);assert(buildReport(s,simulateTurn(s,c),c).some(r=>r.text.includes(`PMC ${version}`)));
 });
 

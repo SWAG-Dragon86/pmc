@@ -1213,6 +1213,18 @@ var SV2 = SS2.concat(
   ].sort()
 );
 var CHAMPIONS2 = [
+  "Choice Band",
+  "Choice Specs",
+  "Assault Vest",
+  "Weakness Policy",
+  "Toxic Orb",
+  "Flame Orb",
+  "Adrenaline Orb",
+  "Mirror Herb",
+  "Heatranite",
+  "Latiasite",
+  "Latiosite",
+  "Tatsugirinite",
   "Absolite Z",
   "Abomasite",
   "Absolite",
@@ -6385,6 +6397,16 @@ var ZA_PATCH = {
 };
 var SV3 = extend(true, {}, SS3, SV_PATCH, ZA_PATCH);
 var CHAMPIONS_LIST = [
+  "Order Up",
+  "Doodle",
+  "Magma Storm",
+  "Mist Ball",
+  "Luster Purge",
+  "Conversion",
+  "Conversion 2",
+  "Dragon Energy",
+  "Thunder Cage",
+  "Crush Grip",
   "(No Move)",
   "Accelerock",
   "Acid Armor",
@@ -17467,6 +17489,38 @@ var ZA_PATCH2 = {
 };
 var SV4 = extend(true, {}, SS4, PLA_PATCH, SV_PATCH2, ZA_PATCH2);
 var CHAMPIONS_LIST2 = [
+  "Grumpig",
+  "Flygon",
+  "Zangoose",
+  "Seviper",
+  "Kecleon",
+  "Regirock",
+  "Regice",
+  "Registeel",
+  "Latias",
+  "Latias-Mega",
+  "Latios",
+  "Latios-Mega",
+  "Porygon-Z",
+  "Heatran",
+  "Heatran-Mega",
+  "Regigigas",
+  "Cryogonal",
+  "Cobalion",
+  "Terrakion",
+  "Virizion",
+  "Greninja-Bond",
+  "Regieleki",
+  "Regidrago",
+  "Grafaiai",
+  "Flamigo",
+  "Dondozo",
+  "Tatsugiri",
+  "Tatsugiri-Droopy",
+  "Tatsugiri-Stretchy",
+  "Tatsugiri-Curly-Mega",
+  "Tatsugiri-Droopy-Mega",
+  "Tatsugiri-Stretchy-Mega",
   "Abomasnow",
   "Abomasnow-Mega",
   "Absol",
@@ -17828,6 +17882,10 @@ var CHAMPIONS_LIST2 = [
   "Cinderace"
 ];
 var CHAMPIONS_PATCH2 = {
+  "Heatran-Mega": { abilities: { 0: "Water Compaction" } },
+  "Tatsugiri-Curly-Mega": { abilities: { 0: "Special Order" } },
+  "Tatsugiri-Droopy-Mega": { abilities: { 0: "Special Order" } },
+  "Tatsugiri-Stretchy-Mega": { abilities: { 0: "Special Order" } },
   "Floette-Eternal": { otherFormes: ["Floette-Mega"] },
   "Floette-Mega": { baseSpecies: "Floette-Eternal" }
 };
@@ -20994,11 +21052,18 @@ function calculateBasePowerChampions(gen4, attacker, defender, move, field, hasA
       desc.moveBP = basePower;
       desc.attackerItem = attacker.item;
       break;
+    case "Dragon Energy":
     case "Eruption":
     case "Water Spout":
       basePower = Math.max(1, Math.floor(150 * attacker.curHP() / attacker.maxHP()));
       desc.moveBP = basePower;
       break;
+    case "Crush Grip": {
+      const hpRatio = Math.floor(defender.curHP() * 4096 / defender.maxHP());
+      basePower = Math.floor(Math.floor((12e3 * hpRatio + 2047) / 4096) / 100) || 1;
+      desc.moveBP = basePower;
+      break;
+    }
     case "Flail":
     case "Reversal":
       const p = Math.floor(48 * attacker.curHP() / attacker.maxHP());
@@ -21186,7 +21251,7 @@ function calculateAtModsChampions(gen4, attacker, defender, move, field, desc) {
   } else if (attacker.hasAbility("Guts") && attacker.status && move.category === "Physical" || attacker.curHP() <= attacker.maxHP() / 3 && (attacker.hasAbility("Overgrow") && move.hasType("Grass") || attacker.hasAbility("Blaze") && move.hasType("Fire") || attacker.hasAbility("Torrent") && move.hasType("Water") || attacker.hasAbility("Swarm") && move.hasType("Bug")) || move.category === "Special" && attacker.abilityOn && attacker.hasAbility("Plus", "Minus")) {
     atMods.push(6144);
     desc.attackerAbility = attacker.ability;
-  } else if (attacker.hasAbility("Flash Fire") && attacker.abilityOn && move.hasType("Fire")) {
+  } else if ((attacker.fireBoost || attacker.hasAbility("Flash Fire") && attacker.abilityOn) && move.hasType("Fire")) {
     atMods.push(6144);
     desc.attackerAbility = "Flash Fire";
   } else if (attacker.hasAbility("Fire Mane") && move.hasType("Fire")) {
@@ -21207,6 +21272,20 @@ function calculateAtModsChampions(gen4, attacker, defender, move, field, desc) {
   if (attacker.hasItem("Light Ball") && attacker.name.includes("Pikachu")) {
     atMods.push(8192);
     desc.attackerItem = attacker.item;
+  }
+  if (move.category === "Physical" && attacker.hasItem("Choice Band") || move.category === "Special" && attacker.hasItem("Choice Specs")) {
+    atMods.push(6144);
+    desc.attackerItem = attacker.item;
+  }
+  if (attacker.hasAbility("Transistor") && move.hasType("Electric")) {
+    atMods.push(5325);
+    desc.attackerAbility = attacker.ability;
+  } else if (attacker.hasAbility("Dragon's Maw") && move.hasType("Dragon")) {
+    atMods.push(6144);
+    desc.attackerAbility = attacker.ability;
+  } else if (attacker.hasAbility("Slow Start") && move.category === "Physical") {
+    atMods.push(2048);
+    desc.attackerAbility = attacker.ability;
   }
   return atMods;
 }
@@ -21264,6 +21343,10 @@ function calculateDfModsChampions(gen4, attacker, defender, move, field, desc, i
   } else if (defender.hasAbility("Fur Coat") && hitsPhysical) {
     dfMods.push(8192);
     desc.defenderAbility = defender.ability;
+  }
+  if (!hitsPhysical && defender.hasItem("Assault Vest")) {
+    dfMods.push(6144);
+    desc.defenderItem = defender.item;
   }
   return dfMods;
 }
@@ -24679,6 +24762,7 @@ var Pokemon = class _Pokemon {
   gender;
   ability;
   abilityOn;
+  fireBoost;
   isDynamaxed;
   dynamaxLevel;
   alliesFainted;
@@ -24705,6 +24789,7 @@ var Pokemon = class _Pokemon {
     this.gender = options.gender || this.species.gender || "M";
     this.ability = options.ability || this.species.abilities?.[0] || void 0;
     this.abilityOn = !!options.abilityOn;
+    this.fireBoost = !!options.fireBoost;
     this.isDynamaxed = options.isDynamaxed;
     this.dynamaxLevel = this.isDynamaxed ? options.dynamaxLevel === void 0 ? 10 : options.dynamaxLevel : void 0;
     this.weightkg = this.isDynamaxed ? 0 : this.species.weightkg;
@@ -24783,6 +24868,7 @@ var Pokemon = class _Pokemon {
       level: this.level,
       ability: this.ability,
       abilityOn: this.abilityOn,
+      fireBoost: this.fireBoost,
       isDynamaxed: this.isDynamaxed,
       dynamaxLevel: this.dynamaxLevel,
       alliesFainted: this.alliesFainted,

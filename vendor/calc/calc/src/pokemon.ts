@@ -19,6 +19,7 @@ export class Pokemon implements State.Pokemon {
   gender?: I.GenderName;
   ability?: I.AbilityName;
   abilityOn?: boolean;
+  fireBoost?: boolean;
   isDynamaxed?: boolean | 'gmax';
   dynamaxLevel?: number;
   alliesFainted?: number;
@@ -60,6 +61,7 @@ export class Pokemon implements State.Pokemon {
     this.gender = options.gender || this.species.gender || 'M';
     this.ability = options.ability || this.species.abilities?.[0] || undefined;
     this.abilityOn = !!options.abilityOn;
+    this.fireBoost = !!options.fireBoost;
 
     this.isDynamaxed = options.isDynamaxed;
     this.dynamaxLevel = this.isDynamaxed
@@ -157,6 +159,7 @@ export class Pokemon implements State.Pokemon {
       level: this.level,
       ability: this.ability,
       abilityOn: this.abilityOn,
+      fireBoost: this.fireBoost,
       isDynamaxed: this.isDynamaxed,
       dynamaxLevel: this.dynamaxLevel,
       alliesFainted: this.alliesFainted,

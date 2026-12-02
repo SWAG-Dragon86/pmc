@@ -1,6 +1,6 @@
 {
   "reviewDate": "2026-11-26",
-  "scope": "350 form images are Pokémon HOME renders and 37 Poké Ball icons are item sprites, both redistributed by PokeAPI/sprites. Image contents are copyright The Pokémon Company; repository CC0 does not license them and no official character or trademark clearance is claimed. Other component credits remain on their own entries.",
+  "scope": "381 form images are Pokémon HOME renders redistributed by PokeAPI/sprites. Image contents are copyright The Pokémon Company; repository CC0 does not license them and no official character or trademark clearance is claimed. Other component credits remain on their own entries.",
   "entries": [
     {
       "id": "venusaur",
@@ -1803,6 +1803,31 @@
       "height": 512
     },
     {
+      "id": "porygonz",
+      "name": "Porygon-Z",
+      "path": "public/sprites/porygonz.png",
+      "repository": "PokeAPI/sprites",
+      "commit": "c0542f7c51215d9672439012838c99f520596cbd",
+      "upstreamPath": "sprites/pokemon/other/home/474.png",
+      "url": "https://raw.githubusercontent.com/PokeAPI/sprites/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/474.png",
+      "sourcePage": "https://github.com/PokeAPI/sprites/blob/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/474.png",
+      "pokeapiId": 474,
+      "identifier": "porygon-z",
+      "authors": [
+        {
+          "name": "The Pokémon Company"
+        }
+      ],
+      "licenses": [
+        "Copyright-The-Pokemon-Company"
+      ],
+      "modification": "Transparent bounds trimmed, then fitted and centered on a 512×512 canvas with 8% padding on the long side. No recoloring.",
+      "sourceSha256": "77577cad7d812438278e546db2ed73c79cbd4113d838a5394c5c73549317474e",
+      "sha256": "1fa695c856d0dc8b788e299cfbcae6cad511624a79c48604673d56a17559d5cb",
+      "width": 512,
+      "height": 512
+    },
+    {
       "id": "aerodactyl",
       "name": "Aerodactyl",
       "path": "public/sprites/aerodactyl.png",
@@ -3303,6 +3328,56 @@
       "height": 512
     },
     {
+      "id": "grumpig",
+      "name": "Grumpig",
+      "path": "public/sprites/grumpig.png",
+      "repository": "PokeAPI/sprites",
+      "commit": "c0542f7c51215d9672439012838c99f520596cbd",
+      "upstreamPath": "sprites/pokemon/other/home/326.png",
+      "url": "https://raw.githubusercontent.com/PokeAPI/sprites/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/326.png",
+      "sourcePage": "https://github.com/PokeAPI/sprites/blob/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/326.png",
+      "pokeapiId": 326,
+      "identifier": "grumpig",
+      "authors": [
+        {
+          "name": "The Pokémon Company"
+        }
+      ],
+      "licenses": [
+        "Copyright-The-Pokemon-Company"
+      ],
+      "modification": "Transparent bounds trimmed, then fitted and centered on a 512×512 canvas with 8% padding on the long side. No recoloring.",
+      "sourceSha256": "47ba26fdb6372de95353e9d9283714019fb8fffa6f9a8b8f981cbf2c04ee8910",
+      "sha256": "a4c10e7e3cc0224db8d0e62f315772c04ebfe61a2d3cecdfac27a9263075e1b9",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "flygon",
+      "name": "Flygon",
+      "path": "public/sprites/flygon.png",
+      "repository": "PokeAPI/sprites",
+      "commit": "c0542f7c51215d9672439012838c99f520596cbd",
+      "upstreamPath": "sprites/pokemon/other/home/330.png",
+      "url": "https://raw.githubusercontent.com/PokeAPI/sprites/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/330.png",
+      "sourcePage": "https://github.com/PokeAPI/sprites/blob/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/330.png",
+      "pokeapiId": 330,
+      "identifier": "flygon",
+      "authors": [
+        {
+          "name": "The Pokémon Company"
+        }
+      ],
+      "licenses": [
+        "Copyright-The-Pokemon-Company"
+      ],
+      "modification": "Transparent bounds trimmed, then fitted and centered on a 512×512 canvas with 8% padding on the long side. No recoloring.",
+      "sourceSha256": "e68614f48c243eccddc80aac7375d21789bb81cad2e11123352671bd926cb29c",
+      "sha256": "592155a26aaef334a602533b173f2777c83a0edd50d9780a2ff50e7aaa2002a6",
+      "width": 512,
+      "height": 512
+    },
+    {
       "id": "altaria",
       "name": "Altaria",
       "path": "public/sprites/altaria.png",
@@ -3349,6 +3424,56 @@
       "modification": "Transparent bounds trimmed, then fitted and centered on a 512×512 canvas with 8% padding on the long side. No recoloring.",
       "sourceSha256": "42f5a20c05bfc35ddb51cf05888c5b89da73198f3664067f16ecb390e3ca7397",
       "sha256": "9a8e8506a692980d07b0ad49e26161c177f859515aaaeb5911a65dd94969f813",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "zangoose",
+      "name": "Zangoose",
+      "path": "public/sprites/zangoose.png",
+      "repository": "PokeAPI/sprites",
+      "commit": "c0542f7c51215d9672439012838c99f520596cbd",
+      "upstreamPath": "sprites/pokemon/other/home/335.png",
+      "url": "https://raw.githubusercontent.com/PokeAPI/sprites/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/335.png",
+      "sourcePage": "https://github.com/PokeAPI/sprites/blob/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/335.png",
+      "pokeapiId": 335,
+      "identifier": "zangoose",
+      "authors": [
+        {
+          "name": "The Pokémon Company"
+        }
+      ],
+      "licenses": [
+        "Copyright-The-Pokemon-Company"
+      ],
+      "modification": "Transparent bounds trimmed, then fitted and centered on a 512×512 canvas with 8% padding on the long side. No recoloring.",
+      "sourceSha256": "ac94d21de8f14c660be6134ab9eed0958ce60ea3143da890cd40516983b38f35",
+      "sha256": "98b5697a2a6c61df7d506c04f2ba8bb7427e5664bbc61dfcb8ef66cca138e763",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "seviper",
+      "name": "Seviper",
+      "path": "public/sprites/seviper.png",
+      "repository": "PokeAPI/sprites",
+      "commit": "c0542f7c51215d9672439012838c99f520596cbd",
+      "upstreamPath": "sprites/pokemon/other/home/336.png",
+      "url": "https://raw.githubusercontent.com/PokeAPI/sprites/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/336.png",
+      "sourcePage": "https://github.com/PokeAPI/sprites/blob/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/336.png",
+      "pokeapiId": 336,
+      "identifier": "seviper",
+      "authors": [
+        {
+          "name": "The Pokémon Company"
+        }
+      ],
+      "licenses": [
+        "Copyright-The-Pokemon-Company"
+      ],
+      "modification": "Transparent bounds trimmed, then fitted and centered on a 512×512 canvas with 8% padding on the long side. No recoloring.",
+      "sourceSha256": "05a4b140424d513a82349d78193b357b8933470adcce9ae8b870972f39abbf60",
+      "sha256": "83bc0405d4a67d7ba865ec5f883edfee40646b6927cc37f87180557a65b41b87",
       "width": 512,
       "height": 512
     },
@@ -3474,6 +3599,31 @@
       "modification": "Transparent bounds trimmed, then fitted and centered on a 512×512 canvas with 8% padding on the long side. No recoloring.",
       "sourceSha256": "74b4e73bd5eef7418e09fabf391840781495491627a6c8aae8c77cbef40cf0a4",
       "sha256": "8857ddc79a6ad9792951094d23623939c7ccdae2b534d8c91740d52d393c6213",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "kecleon",
+      "name": "Kecleon",
+      "path": "public/sprites/kecleon.png",
+      "repository": "PokeAPI/sprites",
+      "commit": "c0542f7c51215d9672439012838c99f520596cbd",
+      "upstreamPath": "sprites/pokemon/other/home/352.png",
+      "url": "https://raw.githubusercontent.com/PokeAPI/sprites/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/352.png",
+      "sourcePage": "https://github.com/PokeAPI/sprites/blob/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/352.png",
+      "pokeapiId": 352,
+      "identifier": "kecleon",
+      "authors": [
+        {
+          "name": "The Pokémon Company"
+        }
+      ],
+      "licenses": [
+        "Copyright-The-Pokemon-Company"
+      ],
+      "modification": "Transparent bounds trimmed, then fitted and centered on a 512×512 canvas with 8% padding on the long side. No recoloring.",
+      "sourceSha256": "99f0ae46a7634ff6d65f2e054ebc681a39567fe499082d0cb72c82a07d313a57",
+      "sha256": "eed80f212430ea31b2c1b4659c1c5b9e9ca6bbff6e73778bb4329cc9225b0fb1",
       "width": 512,
       "height": 512
     },
@@ -3849,6 +3999,181 @@
       "modification": "Transparent bounds trimmed, then fitted and centered on a 512×512 canvas with 8% padding on the long side. No recoloring.",
       "sourceSha256": "d091c368d039ca1ce9c69c2740e5c0c9b9e136f9ec6326b71985084c05c87f1b",
       "sha256": "b378befe83b2bdf2c77e2cd293ef049eff6c67e245c97e2809d232c965298999",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "regirock",
+      "name": "Regirock",
+      "path": "public/sprites/regirock.png",
+      "repository": "PokeAPI/sprites",
+      "commit": "c0542f7c51215d9672439012838c99f520596cbd",
+      "upstreamPath": "sprites/pokemon/other/home/377.png",
+      "url": "https://raw.githubusercontent.com/PokeAPI/sprites/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/377.png",
+      "sourcePage": "https://github.com/PokeAPI/sprites/blob/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/377.png",
+      "pokeapiId": 377,
+      "identifier": "regirock",
+      "authors": [
+        {
+          "name": "The Pokémon Company"
+        }
+      ],
+      "licenses": [
+        "Copyright-The-Pokemon-Company"
+      ],
+      "modification": "Transparent bounds trimmed, then fitted and centered on a 512×512 canvas with 8% padding on the long side. No recoloring.",
+      "sourceSha256": "c60a0e929fddd10da7cbc807d51e43b996507bcfdaf1a4e89147d795c90f6f2d",
+      "sha256": "a986daf09c96187f81db739669ea62c246121cda18b0be4f0a256f1216648f17",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "regice",
+      "name": "Regice",
+      "path": "public/sprites/regice.png",
+      "repository": "PokeAPI/sprites",
+      "commit": "c0542f7c51215d9672439012838c99f520596cbd",
+      "upstreamPath": "sprites/pokemon/other/home/378.png",
+      "url": "https://raw.githubusercontent.com/PokeAPI/sprites/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/378.png",
+      "sourcePage": "https://github.com/PokeAPI/sprites/blob/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/378.png",
+      "pokeapiId": 378,
+      "identifier": "regice",
+      "authors": [
+        {
+          "name": "The Pokémon Company"
+        }
+      ],
+      "licenses": [
+        "Copyright-The-Pokemon-Company"
+      ],
+      "modification": "Transparent bounds trimmed, then fitted and centered on a 512×512 canvas with 8% padding on the long side. No recoloring.",
+      "sourceSha256": "5951477b86ea2f097e6791cba63bf20c4d22b1f03fff4096e2ce23c2a47b6cc9",
+      "sha256": "d2f2a09fcfcd87bd0e6a3fb337770e0d8a253629fdf2132a0262652f75b8f620",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "registeel",
+      "name": "Registeel",
+      "path": "public/sprites/registeel.png",
+      "repository": "PokeAPI/sprites",
+      "commit": "c0542f7c51215d9672439012838c99f520596cbd",
+      "upstreamPath": "sprites/pokemon/other/home/379.png",
+      "url": "https://raw.githubusercontent.com/PokeAPI/sprites/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/379.png",
+      "sourcePage": "https://github.com/PokeAPI/sprites/blob/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/379.png",
+      "pokeapiId": 379,
+      "identifier": "registeel",
+      "authors": [
+        {
+          "name": "The Pokémon Company"
+        }
+      ],
+      "licenses": [
+        "Copyright-The-Pokemon-Company"
+      ],
+      "modification": "Transparent bounds trimmed, then fitted and centered on a 512×512 canvas with 8% padding on the long side. No recoloring.",
+      "sourceSha256": "d6b54581fa16a4172afdebf014e86924f7ab709112b3fdbbd835f4d95f3d7aca",
+      "sha256": "00ab3b5138de0a751e8cd82e59c9775fa5c72d9d28571a2a950553704f0331db",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "latias",
+      "name": "Latias",
+      "path": "public/sprites/latias.png",
+      "repository": "PokeAPI/sprites",
+      "commit": "c0542f7c51215d9672439012838c99f520596cbd",
+      "upstreamPath": "sprites/pokemon/other/home/380.png",
+      "url": "https://raw.githubusercontent.com/PokeAPI/sprites/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/380.png",
+      "sourcePage": "https://github.com/PokeAPI/sprites/blob/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/380.png",
+      "pokeapiId": 380,
+      "identifier": "latias",
+      "authors": [
+        {
+          "name": "The Pokémon Company"
+        }
+      ],
+      "licenses": [
+        "Copyright-The-Pokemon-Company"
+      ],
+      "modification": "Transparent bounds trimmed, then fitted and centered on a 512×512 canvas with 8% padding on the long side. No recoloring.",
+      "sourceSha256": "ca83f56dee707c760f4b89affe84ebdf41187468df3ad0391ed2415371d0317c",
+      "sha256": "4a263be322468ff6667ea5502b9eeef4ea175bb785b5b16bc402cf778dabdcb3",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "latiasmega",
+      "name": "Latias-Mega",
+      "path": "public/sprites/latiasmega.png",
+      "repository": "PokeAPI/sprites",
+      "commit": "c0542f7c51215d9672439012838c99f520596cbd",
+      "upstreamPath": "sprites/pokemon/other/home/10062.png",
+      "url": "https://raw.githubusercontent.com/PokeAPI/sprites/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/10062.png",
+      "sourcePage": "https://github.com/PokeAPI/sprites/blob/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/10062.png",
+      "pokeapiId": 10062,
+      "identifier": "latias-mega",
+      "authors": [
+        {
+          "name": "The Pokémon Company"
+        }
+      ],
+      "licenses": [
+        "Copyright-The-Pokemon-Company"
+      ],
+      "modification": "Transparent bounds trimmed, then fitted and centered on a 512×512 canvas with 8% padding on the long side. No recoloring.",
+      "sourceSha256": "2d6214728b061f30c47ef756da6582f4a7a11ac86aaa0b7c6c71031572322bbf",
+      "sha256": "cb2bdd0de865e9c1441a3e43c0c24ce71bd5a8e1e292c5436b7ebf9c3b709c33",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "latios",
+      "name": "Latios",
+      "path": "public/sprites/latios.png",
+      "repository": "PokeAPI/sprites",
+      "commit": "c0542f7c51215d9672439012838c99f520596cbd",
+      "upstreamPath": "sprites/pokemon/other/home/381.png",
+      "url": "https://raw.githubusercontent.com/PokeAPI/sprites/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/381.png",
+      "sourcePage": "https://github.com/PokeAPI/sprites/blob/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/381.png",
+      "pokeapiId": 381,
+      "identifier": "latios",
+      "authors": [
+        {
+          "name": "The Pokémon Company"
+        }
+      ],
+      "licenses": [
+        "Copyright-The-Pokemon-Company"
+      ],
+      "modification": "Transparent bounds trimmed, then fitted and centered on a 512×512 canvas with 8% padding on the long side. No recoloring.",
+      "sourceSha256": "a3c86d7ff9b618e1c4f272611e8dd23a33d48e449b4c22b324704ca2ed09086c",
+      "sha256": "b09e1c54f758ba6d952e65e8c59ce9467dfe18d96cb4c2242b32f7cd3093e89f",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "latiosmega",
+      "name": "Latios-Mega",
+      "path": "public/sprites/latiosmega.png",
+      "repository": "PokeAPI/sprites",
+      "commit": "c0542f7c51215d9672439012838c99f520596cbd",
+      "upstreamPath": "sprites/pokemon/other/home/10063.png",
+      "url": "https://raw.githubusercontent.com/PokeAPI/sprites/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/10063.png",
+      "sourcePage": "https://github.com/PokeAPI/sprites/blob/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/10063.png",
+      "pokeapiId": 10063,
+      "identifier": "latios-mega",
+      "authors": [
+        {
+          "name": "The Pokémon Company"
+        }
+      ],
+      "licenses": [
+        "Copyright-The-Pokemon-Company"
+      ],
+      "modification": "Transparent bounds trimmed, then fitted and centered on a 512×512 canvas with 8% padding on the long side. No recoloring.",
+      "sourceSha256": "00973d02b495aa083d02c7e568b60f34b72b2473a6a29f0178905a878719d925",
+      "sha256": "b942b998d93f5a99710c6ec11cc6564a7015327d3cd4279f504fcad861e6f2bc",
       "width": 512,
       "height": 512
     },
@@ -4524,6 +4849,81 @@
       "modification": "Transparent bounds trimmed, then fitted and centered on a 512×512 canvas with 8% padding on the long side. No recoloring.",
       "sourceSha256": "d714df844cebe402f5c4d1adf2b8eebf588d2964cebad213373441edbadf621a",
       "sha256": "d21488d578e4014255bac202af7cecf625f0a1f6ba8eb4eafa1e279eff27375f",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "heatran",
+      "name": "Heatran",
+      "path": "public/sprites/heatran.png",
+      "repository": "PokeAPI/sprites",
+      "commit": "c0542f7c51215d9672439012838c99f520596cbd",
+      "upstreamPath": "sprites/pokemon/other/home/485.png",
+      "url": "https://raw.githubusercontent.com/PokeAPI/sprites/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/485.png",
+      "sourcePage": "https://github.com/PokeAPI/sprites/blob/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/485.png",
+      "pokeapiId": 485,
+      "identifier": "heatran",
+      "authors": [
+        {
+          "name": "The Pokémon Company"
+        }
+      ],
+      "licenses": [
+        "Copyright-The-Pokemon-Company"
+      ],
+      "modification": "Transparent bounds trimmed, then fitted and centered on a 512×512 canvas with 8% padding on the long side. No recoloring.",
+      "sourceSha256": "9ec93068158cd0856dccd3379bd46f17e1695bd743fbdf8a7ccc0d215ead1d02",
+      "sha256": "97e61acbb266acdbffb574feb29733693082ec8169b48fd48036c05999b59eae",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "heatranmega",
+      "name": "Heatran-Mega",
+      "path": "public/sprites/heatranmega.png",
+      "repository": "PokeAPI/sprites",
+      "commit": "c0542f7c51215d9672439012838c99f520596cbd",
+      "upstreamPath": "sprites/pokemon/other/home/10311.png",
+      "url": "https://raw.githubusercontent.com/PokeAPI/sprites/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/10311.png",
+      "sourcePage": "https://github.com/PokeAPI/sprites/blob/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/10311.png",
+      "pokeapiId": 10311,
+      "identifier": "heatran-mega",
+      "authors": [
+        {
+          "name": "The Pokémon Company"
+        }
+      ],
+      "licenses": [
+        "Copyright-The-Pokemon-Company"
+      ],
+      "modification": "Transparent bounds trimmed, then fitted and centered on a 512×512 canvas with 8% padding on the long side. No recoloring.",
+      "sourceSha256": "208acd8f16c8a9ee30fbf1173add56cd2a3546c875c8525ba0e09a2bd87aefe9",
+      "sha256": "78d1c5bcdb64580614ad6c262a39b1552cc9cad3b47c37abb23d76e91e7b32ea",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "regigigas",
+      "name": "Regigigas",
+      "path": "public/sprites/regigigas.png",
+      "repository": "PokeAPI/sprites",
+      "commit": "c0542f7c51215d9672439012838c99f520596cbd",
+      "upstreamPath": "sprites/pokemon/other/home/486.png",
+      "url": "https://raw.githubusercontent.com/PokeAPI/sprites/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/486.png",
+      "sourcePage": "https://github.com/PokeAPI/sprites/blob/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/486.png",
+      "pokeapiId": 486,
+      "identifier": "regigigas",
+      "authors": [
+        {
+          "name": "The Pokémon Company"
+        }
+      ],
+      "licenses": [
+        "Copyright-The-Pokemon-Company"
+      ],
+      "modification": "Transparent bounds trimmed, then fitted and centered on a 512×512 canvas with 8% padding on the long side. No recoloring.",
+      "sourceSha256": "202262347cfa4c0dbd203debab2cabeeaa3fb62c9636c66819ea66ed902d56f0",
+      "sha256": "ed2c824ffe81371137f657bfa247c987e2499b5b30504a86128b8094fe34fec0",
       "width": 512,
       "height": 512
     },
@@ -5453,6 +5853,31 @@
       "height": 512
     },
     {
+      "id": "cryogonal",
+      "name": "Cryogonal",
+      "path": "public/sprites/cryogonal.png",
+      "repository": "PokeAPI/sprites",
+      "commit": "c0542f7c51215d9672439012838c99f520596cbd",
+      "upstreamPath": "sprites/pokemon/other/home/615.png",
+      "url": "https://raw.githubusercontent.com/PokeAPI/sprites/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/615.png",
+      "sourcePage": "https://github.com/PokeAPI/sprites/blob/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/615.png",
+      "pokeapiId": 615,
+      "identifier": "cryogonal",
+      "authors": [
+        {
+          "name": "The Pokémon Company"
+        }
+      ],
+      "licenses": [
+        "Copyright-The-Pokemon-Company"
+      ],
+      "modification": "Transparent bounds trimmed, then fitted and centered on a 512×512 canvas with 8% padding on the long side. No recoloring.",
+      "sourceSha256": "1a74d3219920c49c3b7855261ef1b1194995a49f4f4852110fd6561234201422",
+      "sha256": "72588e2d78b9711541919b78db44218cf3acca170302a1bc0b57d5a66f6684b8",
+      "width": 512,
+      "height": 512
+    },
+    {
       "id": "stunfisk",
       "name": "Stunfisk",
       "path": "public/sprites/stunfisk.png",
@@ -5599,6 +6024,81 @@
       "modification": "Transparent bounds trimmed, then fitted and centered on a 512×512 canvas with 8% padding on the long side. No recoloring.",
       "sourceSha256": "a9ca013be1118fce640c6bf2d298ea9c79b85e9a048d6279a5d90516044e48ff",
       "sha256": "85d1a7e4dc522378fc148e8971475a42bec1c3c197de49ce78ede9549927a849",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "cobalion",
+      "name": "Cobalion",
+      "path": "public/sprites/cobalion.png",
+      "repository": "PokeAPI/sprites",
+      "commit": "c0542f7c51215d9672439012838c99f520596cbd",
+      "upstreamPath": "sprites/pokemon/other/home/638.png",
+      "url": "https://raw.githubusercontent.com/PokeAPI/sprites/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/638.png",
+      "sourcePage": "https://github.com/PokeAPI/sprites/blob/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/638.png",
+      "pokeapiId": 638,
+      "identifier": "cobalion",
+      "authors": [
+        {
+          "name": "The Pokémon Company"
+        }
+      ],
+      "licenses": [
+        "Copyright-The-Pokemon-Company"
+      ],
+      "modification": "Transparent bounds trimmed, then fitted and centered on a 512×512 canvas with 8% padding on the long side. No recoloring.",
+      "sourceSha256": "d42270b233bdaef268d60d74024722a1202623dbcdd7f1382a9e188ab8fa1151",
+      "sha256": "7ada4356ac788852110eb3271b60e6866f04037793ce225df00de72ca283ec70",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "terrakion",
+      "name": "Terrakion",
+      "path": "public/sprites/terrakion.png",
+      "repository": "PokeAPI/sprites",
+      "commit": "c0542f7c51215d9672439012838c99f520596cbd",
+      "upstreamPath": "sprites/pokemon/other/home/639.png",
+      "url": "https://raw.githubusercontent.com/PokeAPI/sprites/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/639.png",
+      "sourcePage": "https://github.com/PokeAPI/sprites/blob/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/639.png",
+      "pokeapiId": 639,
+      "identifier": "terrakion",
+      "authors": [
+        {
+          "name": "The Pokémon Company"
+        }
+      ],
+      "licenses": [
+        "Copyright-The-Pokemon-Company"
+      ],
+      "modification": "Transparent bounds trimmed, then fitted and centered on a 512×512 canvas with 8% padding on the long side. No recoloring.",
+      "sourceSha256": "7d1714e9520cfd15683023acba9abc0c4cf54c7f4c9af957b7be167474d656b4",
+      "sha256": "124a46a17b01f0109ca4ddee4283d52ea53630fed5e2a5b300154ca0018d83fe",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "virizion",
+      "name": "Virizion",
+      "path": "public/sprites/virizion.png",
+      "repository": "PokeAPI/sprites",
+      "commit": "c0542f7c51215d9672439012838c99f520596cbd",
+      "upstreamPath": "sprites/pokemon/other/home/640.png",
+      "url": "https://raw.githubusercontent.com/PokeAPI/sprites/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/640.png",
+      "sourcePage": "https://github.com/PokeAPI/sprites/blob/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/640.png",
+      "pokeapiId": 640,
+      "identifier": "virizion",
+      "authors": [
+        {
+          "name": "The Pokémon Company"
+        }
+      ],
+      "licenses": [
+        "Copyright-The-Pokemon-Company"
+      ],
+      "modification": "Transparent bounds trimmed, then fitted and centered on a 512×512 canvas with 8% padding on the long side. No recoloring.",
+      "sourceSha256": "8378de0c6522d3dd3522e1915263339e32cd0e3052138c789e4b7edb5853fcac",
+      "sha256": "e81a0a36e4a80513322783c4fff507c8da8c0fb736c5553ab200a26aec3d94ce",
       "width": 512,
       "height": 512
     },
@@ -7928,6 +8428,56 @@
       "height": 512
     },
     {
+      "id": "regieleki",
+      "name": "Regieleki",
+      "path": "public/sprites/regieleki.png",
+      "repository": "PokeAPI/sprites",
+      "commit": "c0542f7c51215d9672439012838c99f520596cbd",
+      "upstreamPath": "sprites/pokemon/other/home/894.png",
+      "url": "https://raw.githubusercontent.com/PokeAPI/sprites/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/894.png",
+      "sourcePage": "https://github.com/PokeAPI/sprites/blob/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/894.png",
+      "pokeapiId": 894,
+      "identifier": "regieleki",
+      "authors": [
+        {
+          "name": "The Pokémon Company"
+        }
+      ],
+      "licenses": [
+        "Copyright-The-Pokemon-Company"
+      ],
+      "modification": "Transparent bounds trimmed, then fitted and centered on a 512×512 canvas with 8% padding on the long side. No recoloring.",
+      "sourceSha256": "b152cbdd38abcd465cd5775278603f470062e5f5ad280d6d3546ff0ced8471a7",
+      "sha256": "3427a7342f55865072756963554732abd0dce4c4712911358ffbbe4ffcdb040f",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "regidrago",
+      "name": "Regidrago",
+      "path": "public/sprites/regidrago.png",
+      "repository": "PokeAPI/sprites",
+      "commit": "c0542f7c51215d9672439012838c99f520596cbd",
+      "upstreamPath": "sprites/pokemon/other/home/895.png",
+      "url": "https://raw.githubusercontent.com/PokeAPI/sprites/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/895.png",
+      "sourcePage": "https://github.com/PokeAPI/sprites/blob/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/895.png",
+      "pokeapiId": 895,
+      "identifier": "regidrago",
+      "authors": [
+        {
+          "name": "The Pokémon Company"
+        }
+      ],
+      "licenses": [
+        "Copyright-The-Pokemon-Company"
+      ],
+      "modification": "Transparent bounds trimmed, then fitted and centered on a 512×512 canvas with 8% padding on the long side. No recoloring.",
+      "sourceSha256": "b6fc2bf573757442bae688a620aa33049878719d726cea73f11be62a3ce6b6f8",
+      "sha256": "db02448e4631effda69ab64084322823345ded3e8728ff9e0f6b0350d7e97ee4",
+      "width": 512,
+      "height": 512
+    },
+    {
       "id": "meowscarada",
       "name": "Meowscarada",
       "path": "public/sprites/meowscarada.png",
@@ -8049,6 +8599,31 @@
       "modification": "Transparent bounds trimmed, then fitted and centered on a 512×512 canvas with 8% padding on the long side. No recoloring.",
       "sourceSha256": "49b569ce1062f573d94a8d580b647704ee11cb88286dcd22d4e10676fedcd53c",
       "sha256": "60d8c96d8ff8023bef49c454a8d69a1cc0d0f404b9d05e3a8175546dbf848e1b",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "dondozo",
+      "name": "Dondozo",
+      "path": "public/sprites/dondozo.png",
+      "repository": "PokeAPI/sprites",
+      "commit": "c0542f7c51215d9672439012838c99f520596cbd",
+      "upstreamPath": "sprites/pokemon/other/home/977.png",
+      "url": "https://raw.githubusercontent.com/PokeAPI/sprites/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/977.png",
+      "sourcePage": "https://github.com/PokeAPI/sprites/blob/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/977.png",
+      "pokeapiId": 977,
+      "identifier": "dondozo",
+      "authors": [
+        {
+          "name": "The Pokémon Company"
+        }
+      ],
+      "licenses": [
+        "Copyright-The-Pokemon-Company"
+      ],
+      "modification": "Transparent bounds trimmed, then fitted and centered on a 512×512 canvas with 8% padding on the long side. No recoloring.",
+      "sourceSha256": "c6cf6a24cd7cd8f1a6ba9adc3db2058dc61c22269af19b8d96d0a3f6642a7d5a",
+      "sha256": "b7342717dbb9ebe2c9f12a05e637b8ec4132a7c1550f2fb233d6e543717f170f",
       "width": 512,
       "height": 512
     },
@@ -8278,6 +8853,156 @@
       "height": 512
     },
     {
+      "id": "tatsugiri",
+      "name": "Tatsugiri",
+      "path": "public/sprites/tatsugiri.png",
+      "repository": "PokeAPI/sprites",
+      "commit": "c0542f7c51215d9672439012838c99f520596cbd",
+      "upstreamPath": "sprites/pokemon/other/home/978.png",
+      "url": "https://raw.githubusercontent.com/PokeAPI/sprites/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/978.png",
+      "sourcePage": "https://github.com/PokeAPI/sprites/blob/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/978.png",
+      "pokeapiId": 978,
+      "identifier": "tatsugiri-curly",
+      "authors": [
+        {
+          "name": "The Pokémon Company"
+        }
+      ],
+      "licenses": [
+        "Copyright-The-Pokemon-Company"
+      ],
+      "modification": "Transparent bounds trimmed, then fitted and centered on a 512×512 canvas with 8% padding on the long side. No recoloring.",
+      "sourceSha256": "f3f085517823b12ec506ea30559f79681f781e67f25be9eac846f42ca3d992dd",
+      "sha256": "0d59606f25a7df4dbc2c9b40ed2cf90a367e825f3513957c33bca27f824e7436",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "tatsugiridroopy",
+      "name": "Tatsugiri-Droopy",
+      "path": "public/sprites/tatsugiridroopy.png",
+      "repository": "PokeAPI/sprites",
+      "commit": "c0542f7c51215d9672439012838c99f520596cbd",
+      "upstreamPath": "sprites/pokemon/other/home/10258.png",
+      "url": "https://raw.githubusercontent.com/PokeAPI/sprites/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/10258.png",
+      "sourcePage": "https://github.com/PokeAPI/sprites/blob/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/10258.png",
+      "pokeapiId": 10258,
+      "identifier": "tatsugiri-droopy",
+      "authors": [
+        {
+          "name": "The Pokémon Company"
+        }
+      ],
+      "licenses": [
+        "Copyright-The-Pokemon-Company"
+      ],
+      "modification": "Transparent bounds trimmed, then fitted and centered on a 512×512 canvas with 8% padding on the long side. No recoloring.",
+      "sourceSha256": "9f94218c8e2dbda82037d0c92fc9a8d3711effa209fdd136ed92302ec7ffd4a0",
+      "sha256": "e8b644bcb8864b5f755bfecb84eb5afb44b7bfd9ba2666a76f8b3f2d41d0934a",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "tatsugiristretchy",
+      "name": "Tatsugiri-Stretchy",
+      "path": "public/sprites/tatsugiristretchy.png",
+      "repository": "PokeAPI/sprites",
+      "commit": "c0542f7c51215d9672439012838c99f520596cbd",
+      "upstreamPath": "sprites/pokemon/other/home/10259.png",
+      "url": "https://raw.githubusercontent.com/PokeAPI/sprites/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/10259.png",
+      "sourcePage": "https://github.com/PokeAPI/sprites/blob/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/10259.png",
+      "pokeapiId": 10259,
+      "identifier": "tatsugiri-stretchy",
+      "authors": [
+        {
+          "name": "The Pokémon Company"
+        }
+      ],
+      "licenses": [
+        "Copyright-The-Pokemon-Company"
+      ],
+      "modification": "Transparent bounds trimmed, then fitted and centered on a 512×512 canvas with 8% padding on the long side. No recoloring.",
+      "sourceSha256": "aa488de24d91b7eb68d76d55e5be55aa9dda0e73f3f8f8155a7a1114140f0f07",
+      "sha256": "ca4d59dfc4b0f542f2b423fc34e4b2151ca90e9d236f10775a4e3b8c2420f826",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "tatsugiricurlymega",
+      "name": "Tatsugiri-Curly-Mega",
+      "path": "public/sprites/tatsugiricurlymega.png",
+      "repository": "PokeAPI/sprites",
+      "commit": "c0542f7c51215d9672439012838c99f520596cbd",
+      "upstreamPath": "sprites/pokemon/other/home/10322.png",
+      "url": "https://raw.githubusercontent.com/PokeAPI/sprites/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/10322.png",
+      "sourcePage": "https://github.com/PokeAPI/sprites/blob/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/10322.png",
+      "pokeapiId": 10322,
+      "identifier": "tatsugiri-curly-mega",
+      "authors": [
+        {
+          "name": "The Pokémon Company"
+        }
+      ],
+      "licenses": [
+        "Copyright-The-Pokemon-Company"
+      ],
+      "modification": "Transparent bounds trimmed, then fitted and centered on a 512×512 canvas with 8% padding on the long side. No recoloring.",
+      "sourceSha256": "2ae3d956aff48de7e73b2186e27b555b94608fc02bbcce5f2a952ac70d2b4330",
+      "sha256": "7926969144e987ab5fef89f6ae073c77e3eff346b1aacb1ad4ea26637b56c052",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "tatsugiridroopymega",
+      "name": "Tatsugiri-Droopy-Mega",
+      "path": "public/sprites/tatsugiridroopymega.png",
+      "repository": "PokeAPI/sprites",
+      "commit": "c0542f7c51215d9672439012838c99f520596cbd",
+      "upstreamPath": "sprites/pokemon/other/home/10323.png",
+      "url": "https://raw.githubusercontent.com/PokeAPI/sprites/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/10323.png",
+      "sourcePage": "https://github.com/PokeAPI/sprites/blob/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/10323.png",
+      "pokeapiId": 10323,
+      "identifier": "tatsugiri-droopy-mega",
+      "authors": [
+        {
+          "name": "The Pokémon Company"
+        }
+      ],
+      "licenses": [
+        "Copyright-The-Pokemon-Company"
+      ],
+      "modification": "Transparent bounds trimmed, then fitted and centered on a 512×512 canvas with 8% padding on the long side. No recoloring.",
+      "sourceSha256": "c42d76a07801c4024530e039795dbf6bf168799ed1adc84f4cf1d9260a261ea0",
+      "sha256": "89349ceff9c894eb93c976c8683b33aa477f5014db91a0657927dcfefd24ea85",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "tatsugiristretchymega",
+      "name": "Tatsugiri-Stretchy-Mega",
+      "path": "public/sprites/tatsugiristretchymega.png",
+      "repository": "PokeAPI/sprites",
+      "commit": "c0542f7c51215d9672439012838c99f520596cbd",
+      "upstreamPath": "sprites/pokemon/other/home/10324.png",
+      "url": "https://raw.githubusercontent.com/PokeAPI/sprites/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/10324.png",
+      "sourcePage": "https://github.com/PokeAPI/sprites/blob/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/10324.png",
+      "pokeapiId": 10324,
+      "identifier": "tatsugiri-stretchy-mega",
+      "authors": [
+        {
+          "name": "The Pokémon Company"
+        }
+      ],
+      "licenses": [
+        "Copyright-The-Pokemon-Company"
+      ],
+      "modification": "Transparent bounds trimmed, then fitted and centered on a 512×512 canvas with 8% padding on the long side. No recoloring.",
+      "sourceSha256": "426bc493f82b9f7787b9587d39e58f3a4af15d5622518e2066f313617874a40c",
+      "sha256": "1582defe9653fb045ced197f289a240234adf8e41918662712a6abe90e8d53ab",
+      "width": 512,
+      "height": 512
+    },
+    {
       "id": "pawmot",
       "name": "Pawmot",
       "path": "public/sprites/pawmot.png",
@@ -8403,6 +9128,31 @@
       "height": 512
     },
     {
+      "id": "flamigo",
+      "name": "Flamigo",
+      "path": "public/sprites/flamigo.png",
+      "repository": "PokeAPI/sprites",
+      "commit": "c0542f7c51215d9672439012838c99f520596cbd",
+      "upstreamPath": "sprites/pokemon/other/home/973.png",
+      "url": "https://raw.githubusercontent.com/PokeAPI/sprites/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/973.png",
+      "sourcePage": "https://github.com/PokeAPI/sprites/blob/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/973.png",
+      "pokeapiId": 973,
+      "identifier": "flamigo",
+      "authors": [
+        {
+          "name": "The Pokémon Company"
+        }
+      ],
+      "licenses": [
+        "Copyright-The-Pokemon-Company"
+      ],
+      "modification": "Transparent bounds trimmed, then fitted and centered on a 512×512 canvas with 8% padding on the long side. No recoloring.",
+      "sourceSha256": "182d70008975719dfc1bcd19a19d842d49724597c450c34e4ee6566df37464f6",
+      "sha256": "1ca41392ade93d201fb55e037c0255f622e4ae92da0ba2077165730e4215a57d",
+      "width": 512,
+      "height": 512
+    },
+    {
       "id": "garganacl",
       "name": "Garganacl",
       "path": "public/sprites/garganacl.png",
@@ -8474,6 +9224,31 @@
       "modification": "Transparent bounds trimmed, then fitted and centered on a 512×512 canvas with 8% padding on the long side. No recoloring.",
       "sourceSha256": "5dfda0613b669870d3c0f3ed691084e96622bc938b46e588157934abab6df40b",
       "sha256": "b7e06f38536878e682fc6e1cbe8f539d5dd75fb9230bc4d6d913549f59705d16",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "id": "grafaiai",
+      "name": "Grafaiai",
+      "path": "public/sprites/grafaiai.png",
+      "repository": "PokeAPI/sprites",
+      "commit": "c0542f7c51215d9672439012838c99f520596cbd",
+      "upstreamPath": "sprites/pokemon/other/home/945.png",
+      "url": "https://raw.githubusercontent.com/PokeAPI/sprites/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/945.png",
+      "sourcePage": "https://github.com/PokeAPI/sprites/blob/c0542f7c51215d9672439012838c99f520596cbd/sprites/pokemon/other/home/945.png",
+      "pokeapiId": 945,
+      "identifier": "grafaiai",
+      "authors": [
+        {
+          "name": "The Pokémon Company"
+        }
+      ],
+      "licenses": [
+        "Copyright-The-Pokemon-Company"
+      ],
+      "modification": "Transparent bounds trimmed, then fitted and centered on a 512×512 canvas with 8% padding on the long side. No recoloring.",
+      "sourceSha256": "e27ff515da93894f448dc43091b57424174c6784db4f2f3112732b1777d768bf",
+      "sha256": "28f85cc789c5b0a359a7ebca1fe59b651aa3a9e36b58b094ff89d9239b2d699e",
       "width": 512,
       "height": 512
     },
