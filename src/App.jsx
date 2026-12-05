@@ -830,7 +830,7 @@ function Battlefield({ scene, onChange }) {
           onChange={(v) => set("gravity", v)}
         />
       </div>
-      <p className="hint weather-readout">{field.weatherMode==='manual'||(!field.weatherMode&&field.weather)?`手动天气：${WEATHER_NAMES[field.weather]}`:`自动天气：${openingWeather}`}；{field.terrainMode==='manual'||(!field.terrainMode&&field.terrain)?`手动场地：${TERRAIN_NAMES[field.terrain]}`:`自动场地：${openingTerrain}`}。<HelpTip label="补充说明">开局只比较性格、能力点及道具后的速度。</HelpTip></p>
+      <p className="hint weather-readout">{field.weatherMode==='manual'||(!field.weatherMode&&field.weather)?`手动天气：${WEATHER_NAMES[field.weather]}`:`自动天气：${openingWeather}`}；{field.terrainMode==='manual'||(!field.terrainMode&&field.terrain)?`手动场地：${TERRAIN_NAMES[field.terrain]}`:`自动场地：${openingTerrain}`}。</p>
       <details className="field-details hazard-options">
         <summary>入场钉子（当前 HP 为吃钉前） <ChevronDown size={15}/></summary>
         <div className="side-options">{[['attacker','我方'],['defender','对方']].map(([side,label])=><div key={side}>
@@ -1011,16 +1011,6 @@ function ResultPanel({ scene, result, preview, onEnable, onShare, language, onSe
         <h2>
           <Target size={18} />{" "}
           {scene.mode === "double" ? "双打集火结果" : "本回合结果"}
-          <HelpTip label="补充说明">
-            <span>先试用界面和本地保存。社区规则试算需要你主动开启，结果不能当作游戏实测。</span>
-            <span>只计算当前一回合，不继承上一回合状态，也不模拟下一回合触发</span>
-            <span>命中且不受状态性行动失败影响</span>
-            <span>所剩血量以目标最大 HP 为分母</span>
-            {result?.error && <span>单招伤害仍显示在招式列表中。不会用两段伤害直接相加来代替完整回合。</span>}
-            {result && !result.error && Math.abs((result.damage?.ko || 0) - (result.endKO || 0)) > 0.00001 && (
-              <span>行动结束击倒 {pct(result.damage.ko)}，回合末击倒概率 {pct(result.endKO)}。</span>
-            )}
-          </HelpTip>
         </h2>
         <span className="preview-tag">试算</span>
       </div>

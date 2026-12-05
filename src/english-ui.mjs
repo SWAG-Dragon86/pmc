@@ -164,7 +164,6 @@ Automatic weather:
 Automatic terrain:
 Manual weather:
 Manual terrain:
-Entry speed compares only Nature, Stat Points, and items.
 Our side of the field
 Opponent's side of the field
 Our side
@@ -197,7 +196,6 @@ Enable simulation to see damage
 Selected target
 Starting HP
 Champions data is still being checked
-Try the interface and local saving first. Enable community rules yourself. The results are not in-game measurements.
 Export branch details as image
 Local first
 Checked for updates:
@@ -321,7 +319,6 @@ No entry terrain Ability
 combined result branches
 Remaining HP at turn end / max HP
 Average remaining HP
-KO after actions
 KO chance at turn end
 Show detailed sequence
 Example action path (not the only outcome)
@@ -329,9 +326,6 @@ Remaining HP range
 After action
 Turn end
 Save result image
-Current turn only; previous-turn state and next-turn triggers are not simulated
-Moves hit and status conditions do not prevent action
-Remaining HP uses the target's max HP as the denominator
 `.trim().split('\n');
 
 export const ENGLISH_EXTRA = {
