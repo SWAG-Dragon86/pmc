@@ -86,7 +86,6 @@ import { ShareButton, SharingDialog, SharingImport } from './Sharing.jsx';
 import { shareText, localTime } from './sharing-language.mjs';
 
 const pct = (n) => `${Math.max(0, n || 0).toFixed(1)}%`;
-const APP_VERSION = "1.4.0";
 const range = (r) => `${pct(r.min)} – ${pct(r.max)}`;
 
 const pMap = Object.fromEntries(catalog.pokemon.map((p) => [p.id, p]));
@@ -321,22 +320,35 @@ function SelectSearch({
     </>
   );
 }
-function FieldSelect({ label, value, onChange, options, disabled = false }) {
+function FieldSelect({ label, value, onChange, options, disabled = false, face = null }) {
+  const select = (
+    <select
+      aria-label={label}
+      value={value}
+      disabled={disabled}
+      onChange={(e) => onChange(e.target.value)}
+    >
+      {options.map(([v, l]) => (
+        <option key={v} value={v}>
+          {l}
+        </option>
+      ))}
+    </select>
+  );
   return (
     <label className="field-select">
       <span>{label}</span>
-      <select
-        aria-label={label}
-        value={value}
-        disabled={disabled}
-        onChange={(e) => onChange(e.target.value)}
-      >
-        {options.map(([v, l]) => (
-          <option key={v} value={v}>
-            {l}
-          </option>
-        ))}
-      </select>
+      {face ? (
+        <div className="choice-select">
+          <span className="choice-value" aria-hidden="true">
+            <span className="choice-copy">{face}</span>
+            <ChevronDown size={15} />
+          </span>
+          {select}
+        </div>
+      ) : (
+        select
+      )}
     </label>
   );
 }
@@ -468,6 +480,20 @@ function PokemonCard({
           disabled={locked}
           onChange={(v) => update("nature", v)}
           options={natureOptions(catalog.natures)}
+          face={(() => {
+            const nature = catalog.natures.find((entry) => entry.name === build.nature);
+            if (!nature) return build.nature;
+            return (
+              <>
+                <b>{nature.zh}</b>
+                <small>
+                  {nature.plus === nature.minus
+                    ? "无增减"
+                    : `${STAT_NAMES[nature.plus]}↑ ${STAT_NAMES[nature.minus]}↓`}
+                </small>
+              </>
+            );
+          })()}
         />
         <FieldSelect
           label={`特性 ${index + 1}`}
@@ -478,6 +504,7 @@ function PokemonCard({
             a,
             catalog.abilities.find((x) => x.name === a)?.zh || a,
           ])}
+          face={<b>{catalog.abilities.find((x) => x.name === build.ability)?.zh || build.ability}</b>}
         />
         <div className="field-select">
           <span>道具</span>
@@ -612,7 +639,12 @@ function PokemonCard({
             <h3>
               招式
               <HelpTip label="补充说明">
-                {preview ? "对选中目标 · 单招试算" : "启用试算后显示伤害"}
+                <span>{preview ? "对选中目标 · 单招试算" : "启用试算后显示伤害"}</span>
+                {results.some((row) => row?.spread) && <span>分散修正</span>}
+                {build.moves.includes("suckerpunch") && <span>按成功出招试算</span>}
+                {index === 3 && !build.actionEnabled && (
+                  <span>此位置不主动出招。它的在场、守住与被动特性仍会影响范围伤害。</span>
+                )}
               </HelpTip>
             </h3>
           </div>
@@ -667,12 +699,6 @@ function PokemonCard({
                           {m?.category === "Status" ? "—" : range(r)}
                         </strong>
                         {r.variants?.length>1&&r.variants.map(v=><small key={v.weather}>{WEATHER_NAMES[v.weather]} {range(v.result)}</small>)}
-                        {(r.spread || id==='suckerpunch') && (
-                          <HelpTip label="补充说明">
-                            {r.spread && <span>分散修正</span>}
-                            {id==='suckerpunch' && <span>按成功出招试算</span>}
-                          </HelpTip>
-                        )}
                       </>
                     ) : (
                       <span>{r.error ? "配置待修正" : "—"}</span>
@@ -683,13 +709,6 @@ function PokemonCard({
             })}
           </div>
         </>
-      )}
-      {index === 3 && !build.actionEnabled && (
-        <p className="passive-note">
-          <HelpTip label="补充说明">
-            此位置不主动出招。它的在场、守住与被动特性仍会影响范围伤害。
-          </HelpTip>
-        </p>
       )}
       <button
         className="advanced-toggle"
@@ -947,8 +966,7 @@ function OpenTeamsPage({ builds, setBuilds, scene, setScene, setPage, notify, fe
       })}
       {!teams.length&&<section className="panel empty-state"><Trophy size={30}/><h2>没有找到阵容</h2><p>换一个选手、比赛名称或宝可梦名称试试。</p></section>}
     </div>
-    <section className="panel open-team-sources"><div><b>数据来源</b><HelpTip label="补充说明">队伍快照 {feed.meta.updatedAt} · 每天检查公开来源；打开 PMC 时自动检查，也可手动更新。</HelpTip></div><div>{feed.meta.sources?.map(source=><a key={source.name} href={source.url} target="_blank" rel="noopener noreferrer" title={source.role}>{source.name}<ArrowUpRight size={12}/></a>)}</div></section>
-    <p className="open-team-footnote"><HelpTip label="补充说明">只收录《宝可梦冠军》已实装、配置完整且可校验的队伍。断网仍可查看已有阵容；已保存的配置不会被更新覆盖。</HelpTip></p>
+    <section className="panel open-team-sources"><div><b>数据来源</b><HelpTip label="补充说明"><span>队伍快照 {feed.meta.updatedAt} · 每天检查公开来源；打开 PMC 时自动检查，也可手动更新。</span><span>只收录《宝可梦冠军》已实装、配置完整且可校验的队伍。断网仍可查看已有阵容；已保存的配置不会被更新覆盖。</span></HelpTip></div><div>{feed.meta.sources?.map(source=><a key={source.name} href={source.url} target="_blank" rel="noopener noreferrer" title={source.role}>{source.name}<ArrowUpRight size={12}/></a>)}</div></section>
   </>;
 }
 
@@ -993,6 +1011,16 @@ function ResultPanel({ scene, result, preview, onEnable, onShare, language, onSe
         <h2>
           <Target size={18} />{" "}
           {scene.mode === "double" ? "双打集火结果" : "本回合结果"}
+          <HelpTip label="补充说明">
+            <span>先试用界面和本地保存。社区规则试算需要你主动开启，结果不能当作游戏实测。</span>
+            <span>只计算当前一回合，不继承上一回合状态，也不模拟下一回合触发</span>
+            <span>命中且不受状态性行动失败影响</span>
+            <span>所剩血量以目标最大 HP 为分母</span>
+            {result?.error && <span>单招伤害仍显示在招式列表中。不会用两段伤害直接相加来代替完整回合。</span>}
+            {result && !result.error && Math.abs((result.damage?.ko || 0) - (result.endKO || 0)) > 0.00001 && (
+              <span>行动结束击倒 {pct(result.damage.ko)}，回合末击倒概率 {pct(result.endKO)}。</span>
+            )}
+          </HelpTip>
         </h2>
         <span className="preview-tag">试算</span>
       </div>
@@ -1008,12 +1036,7 @@ function ResultPanel({ scene, result, preview, onEnable, onShare, language, onSe
       {!preview ? (
         <div className="result-placeholder">
           <Shield size={30} />
-          <h3>
-            冠军数据仍在核验
-            <HelpTip label="补充说明">
-              先试用界面和本地保存。社区规则试算需要你主动开启，结果不能当作游戏实测。
-            </HelpTip>
-          </h3>
+          <h3>冠军数据仍在核验</h3>
           <button className="button primary" onClick={onEnable}>
             启用社区试算
           </button>
@@ -1028,9 +1051,6 @@ function ResultPanel({ scene, result, preview, onEnable, onShare, language, onSe
           <Info size={24} />
           <h3>此场景暂不能完整模拟</h3>
           <p>{result.error}</p>
-          <HelpTip label="补充说明">
-            单招伤害仍显示在招式列表中。不会用两段伤害直接相加来代替完整回合。
-          </HelpTip>
         </div>
       ) : (
         <>
@@ -1079,17 +1099,6 @@ function ResultPanel({ scene, result, preview, onEnable, onShare, language, onSe
           </details>
         </>
       )}
-      <div className="result-footnote">
-        <CheckCircle2 size={14} />
-        <HelpTip label="补充说明">
-          <span>只计算当前一回合，不继承上一回合状态，也不模拟下一回合触发</span>
-          <span>命中且不受状态性行动失败影响</span>
-          <span>所剩血量以目标最大 HP 为分母</span>
-          {result && !result.error && Math.abs((result.damage?.ko || 0) - (result.endKO || 0)) > 0.00001 && (
-            <span>行动结束击倒 {pct(result.damage.ko)}，回合末击倒概率 {pct(result.endKO)}。</span>
-          )}
-        </HelpTip>
-      </div>
       <button
         className="button share-button"
         disabled={!preview || !result || !!result.error}
@@ -1578,7 +1587,6 @@ export default function App() {
                     }}
                   >
                     {heading.text || DEFAULT_HEADING.text}
-                    <HelpTip label="补充说明">调整配置，比较伤害，找到你这一回合的选择。</HelpTip>
                   </h1>
                 </div>
                 <div className="page-actions">
@@ -1673,7 +1681,6 @@ export default function App() {
                     onSelect={(index,selected,enabled)=>updateActor(index,{...scene.actors[index],selected,...(index===3?{actionEnabled:enabled??true}:{})})}
                   />
                   <div className="side-note">
-                    <HelpTip label="补充说明" dropUp>配置只保存在这台设备。</HelpTip>
                     <button onClick={exportAll}>
                       定期导出备份 <ArrowRight size={13} />
                     </button>
@@ -1683,7 +1690,10 @@ export default function App() {
               {scene.mode === "compare" && (
                 <section className="panel comparison">
                   <div className="section-title">
-                    <h2>配置独立比较</h2>
+                    <h2>
+                      配置独立比较
+                      <HelpTip label="补充说明">所选配置分别攻击同一目标，不视为同时上场；比较数量不限两只。</HelpTip>
+                    </h2>
                     <button
                       className="button"
                       onClick={() => setPage("library")}
@@ -1691,9 +1701,6 @@ export default function App() {
                       从配置库选择 <ArrowRight size={15} />
                     </button>
                   </div>
-                  <HelpTip label="补充说明">
-                    所选配置分别攻击同一目标，不视为同时上场；比较数量不限两只。
-                  </HelpTip>
                   {selected.length === 0 ? (
                     <p className="empty-small">
                       还没有选择配置。先把宝可梦保存到配置库，再勾选需要比较的记录。
@@ -2390,12 +2397,6 @@ export default function App() {
           >
             讨论频道 <ExternalLink size={13} />
           </a>
-          <span className="footer-meta">
-            <HelpTip label="补充说明" dropUp alignEnd>
-              <span>为每一种配置，找到答案。</span>
-              <span>本地优先 · PMC {APP_VERSION} · M-C {sourceVersion}</span>
-            </HelpTip>
-          </span>
         </footer>
       </div>
       {page === "calc" && (
