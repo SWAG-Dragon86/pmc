@@ -13,7 +13,7 @@ Ready offline
 Offline mode
 Community data preview
 About the data
-Make every hit count.
+Make every hit count
 Adjust builds, compare damage, and choose your move for this turn.
 Reset the field
 Reset
@@ -158,7 +158,7 @@ Fairy
 Normal
 Fighting
 Pokémon Champions
-· Game patch details are unverified. Check simulation results against the game.
+Game patch details are unverified. Check simulation results against the game.
 Recalculate after changes
 Automatic weather:
 Automatic terrain:

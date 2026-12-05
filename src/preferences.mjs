@@ -1,5 +1,5 @@
 export const DEFAULT_HEADING = Object.freeze({
-  text: "每一击，都心中有数.",
+  text: "每一击，都心中有数",
   size: 32,
   color: "",
 });

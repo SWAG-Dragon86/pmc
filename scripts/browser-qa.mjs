@@ -33,7 +33,7 @@ async function check(name, fn) {
 }
 try {
   await page.goto("http://127.0.0.1:4173/");
-  await page.getByRole("heading", { name: "每一击，都心中有数." }).waitFor();
+  await page.getByRole("heading", { name: "每一击，都心中有数" }).waitFor();
   await check("Initial Chinese UI and data warning", async () => {
     assert.equal(await page.locator(".pokemon-card").count(), 2);
     assert.match(
