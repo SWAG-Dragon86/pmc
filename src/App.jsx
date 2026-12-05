@@ -2212,7 +2212,7 @@ export default function App() {
                 </section>
                 <section className="panel settings-card">
                   <h2>安装与备份<HelpTip label="补充说明">{isAndroidApp ? "卸载或清除应用数据会丢失记录。覆盖安装同签名新版可保留记录；更新和换机前仍建议导出备份。" : "卸载或清理浏览器数据可能丢失记录。换设备前请导出备份。"}</HelpTip></h2>
-                  <p>{isAndroidApp ? "安卓离线版 1.4.0 · 数据与图片已内置。网页版记录请先导出，再在这里导入。" : "本地数据不会自动同步到其他设备。"}</p>
+                  <p>{isAndroidApp ? "安卓离线版 1.4.1 · 数据与图片已内置。网页版记录请先导出，再在这里导入。" : "本地数据不会自动同步到其他设备。"}</p>
                   <div className="status-line">
                     <span>离线资源</span>
                     <b>
@@ -2288,6 +2288,10 @@ export default function App() {
                     </div>
                   </div>
                   <div className="status-line">
+                    <span>软件版本</span>
+                    <b>1.4.1</b>
+                  </div>
+                  <div className="status-line">
                     <span>游戏版本 / 排位规则</span>
                     <b>{catalog.meta.gameVersion} / {catalog.meta.regulation}</b>
                   </div>
@@ -2312,7 +2316,7 @@ export default function App() {
                       className="button"
                       onClick={async () => {
                         if (isAndroidApp) {
-                          notify("安卓版通过新版 APK 更新。请从原发布者获取，先导出备份，再直接覆盖安装；不要先卸载。当前版本 1.4.0。");
+                          notify("安卓版通过新版 APK 更新。请从原发布者获取，先导出备份，再直接覆盖安装；不要先卸载。当前版本 1.4.1。");
                           return;
                         }
                         if (!online) {

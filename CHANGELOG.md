@@ -2,6 +2,13 @@
 
 Dates below follow the existing repository's commit dates (Asia/Seoul). They establish source history, not a claim that a package reached an app store or that a GitHub Release exists.
 
+## 1.4.1 · 2026-12-06
+
+- 减少过小的辅助文字，并按角色区分字重。
+- 去掉多余的「?」说明：首页标题、本回合结果、自动天气那一行。
+- 性格选择不再被截断，分两行显示名称和效果，例如「认真 / 无增减」。
+- 安卓 versionName 1.4.1，versionCode 9。本次只改版本号，不生成签名密钥，也不发布安装包。
+
 ## 1.4.0 source maintenance · 2026-11-26
 
 - Replace all 350 ordinary, regional and Mega form images with Pokémon HOME full-body renders from PokeAPI/sprites `sprites/pokemon/other/home` at `c0542f7c51215d9672439012838c99f520596cbd`.

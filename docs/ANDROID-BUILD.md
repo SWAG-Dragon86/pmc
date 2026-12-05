@@ -1,6 +1,6 @@
-# Android 构建说明（当前 1.4.0）
+# Android 构建说明（当前 1.4.1）
 
-当前包名 `cn.pmc.calculator`，versionCode 8，最低 Android 8.0，需近期 Android System WebView。现有本机正式 APK 保留原签名；本轮仅生成未签名验证产物，没有更新正式安装包。
+当前包名 `cn.pmc.calculator`，versionName 1.4.1，versionCode 9，最低 Android 8.0，需近期 Android System WebView。现有本机正式 APK 保留原签名；本轮仅生成未签名验证产物，没有更新正式安装包。
 
 ```powershell
 pnpm install --frozen-lockfile
