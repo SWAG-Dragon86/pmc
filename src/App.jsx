@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useMemo, useRef, useState, useCallback } from "react";
+import React, { createContext, useContext, useEffect, useId, useMemo, useRef, useState, useCallback } from "react";
 import {
   Swords,
   Library,
@@ -86,7 +86,6 @@ import { ShareButton, SharingDialog, SharingImport } from './Sharing.jsx';
 import { shareText, localTime } from './sharing-language.mjs';
 
 const pct = (n) => `${Math.max(0, n || 0).toFixed(1)}%`;
-const APP_VERSION = "1.4.0";
 const range = (r) => `${pct(r.min)} – ${pct(r.max)}`;
 
 const pMap = Object.fromEntries(catalog.pokemon.map((p) => [p.id, p]));
@@ -162,6 +161,52 @@ function Badge({ type }) {
   return (
     <span className="type-badge" style={{ "--type": TYPES_COLOR[type] }}>
       {TYPES[type] || type}
+    </span>
+  );
+}
+function HelpTip({ label, children, dropUp = false, alignEnd = false }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  const buttonRef = useRef(null);
+  const popRef = useRef(null);
+  const tipId = useId();
+  useEffect(() => {
+    if (!open) return undefined;
+    popRef.current?.focus();
+    const onKey = (event) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        buttonRef.current?.focus();
+      }
+    };
+    const onPointer = (event) => {
+      if (!ref.current?.contains(event.target)) setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer);
+    };
+  }, [open]);
+  return (
+    <span className={`help-tip${dropUp ? " drop-up" : ""}${alignEnd ? " align-end" : ""}`} ref={ref}>
+      <button
+        type="button"
+        ref={buttonRef}
+        className="help-tip-button"
+        aria-label={label}
+        aria-expanded={open}
+        aria-controls={tipId}
+        onClick={() => setOpen((value) => !value)}
+      >
+        <span aria-hidden="true">?</span>
+      </button>
+      {open && (
+        <span id={tipId} ref={popRef} role="note" tabIndex={-1} className="help-tip-popover">
+          {children}
+        </span>
+      )}
     </span>
   );
 }
@@ -275,22 +320,35 @@ function SelectSearch({
     </>
   );
 }
-function FieldSelect({ label, value, onChange, options, disabled = false }) {
+function FieldSelect({ label, value, onChange, options, disabled = false, face = null }) {
+  const select = (
+    <select
+      aria-label={label}
+      value={value}
+      disabled={disabled}
+      onChange={(e) => onChange(e.target.value)}
+    >
+      {options.map(([v, l]) => (
+        <option key={v} value={v}>
+          {l}
+        </option>
+      ))}
+    </select>
+  );
   return (
     <label className="field-select">
       <span>{label}</span>
-      <select
-        aria-label={label}
-        value={value}
-        disabled={disabled}
-        onChange={(e) => onChange(e.target.value)}
-      >
-        {options.map(([v, l]) => (
-          <option key={v} value={v}>
-            {l}
-          </option>
-        ))}
-      </select>
+      {face ? (
+        <div className="choice-select">
+          <span className="choice-value" aria-hidden="true">
+            <span className="choice-copy">{face}</span>
+            <ChevronDown size={15} />
+          </span>
+          {select}
+        </div>
+      ) : (
+        select
+      )}
     </label>
   );
 }
@@ -391,10 +449,6 @@ function PokemonCard({
       <div className="pokemon-heading">
         <Sprite species={build.species} />
         <div className="pokemon-heading-text">
-          <span className="dex-number">
-            NO. {String(p?.num || 0).padStart(3, "0")}{" "}
-            {p?.mega && <span className="mega-label">MEGA</span>}
-          </span>
           <SelectSearch
             label={`选择${index < 2 ? "进攻" : "防守"}宝可梦 ${index + 1}`}
             options={catalog.pokemon}
@@ -416,7 +470,6 @@ function PokemonCard({
             {p?.types.map((t) => (
               <Badge key={t} type={t} />
             ))}
-            <span className="level">Lv. 50</span>
           </div>
         </div>
       </div>
@@ -427,6 +480,20 @@ function PokemonCard({
           disabled={locked}
           onChange={(v) => update("nature", v)}
           options={natureOptions(catalog.natures)}
+          face={(() => {
+            const nature = catalog.natures.find((entry) => entry.name === build.nature);
+            if (!nature) return build.nature;
+            return (
+              <>
+                <b>{nature.zh}</b>
+                <small>
+                  {nature.plus === nature.minus
+                    ? "无增减"
+                    : `${STAT_NAMES[nature.plus]}↑ ${STAT_NAMES[nature.minus]}↓`}
+                </small>
+              </>
+            );
+          })()}
         />
         <FieldSelect
           label={`特性 ${index + 1}`}
@@ -437,6 +504,7 @@ function PokemonCard({
             a,
             catalog.abilities.find((x) => x.name === a)?.zh || a,
           ])}
+          face={<b>{catalog.abilities.find((x) => x.name === build.ability)?.zh || build.ability}</b>}
         />
         <div className="field-select">
           <span>道具</span>
@@ -480,9 +548,7 @@ function PokemonCard({
         </label>
       )}
       <div className="stats-heading">
-        <h3>
-          能力点分配 <span>SP</span>
-        </h3>
+        <h3>能力点分配</h3>
         <span className={sum > 66 ? "error-text" : "muted"}>
           <b>{sum}</b> / 66 · 剩余 {66 - sum}
         </span>
@@ -570,10 +636,17 @@ function PokemonCard({
       {!isSecondary && (
         <>
           <div className="moves-heading">
-            <h3>招式</h3>
-            <span>
-              {preview ? "对选中目标 · 单招试算" : "启用试算后显示伤害"}
-            </span>
+            <h3>
+              招式
+              <HelpTip label="补充说明">
+                <span>{preview ? "对选中目标 · 单招试算" : "启用试算后显示伤害"}</span>
+                {results.some((row) => row?.spread) && <span>分散修正</span>}
+                {build.moves.includes("suckerpunch") && <span>按成功出招试算</span>}
+                {index === 3 && !build.actionEnabled && (
+                  <span>此位置不主动出招。它的在场、守住与被动特性仍会影响范围伤害。</span>
+                )}
+              </HelpTip>
+            </h3>
           </div>
           <div className="move-list">
             {build.moves.map((id, i) => {
@@ -609,10 +682,10 @@ function PokemonCard({
                       compact
                     />
                     <small>
-                      <span style={{ color: TYPES_COLOR[m?.type] }}>
+                      <span className={m?.type ? "type-ink" : undefined} style={m?.type ? { "--type": TYPES_COLOR[m.type] } : undefined}>
                         {TYPES[m?.type] || "未知"}
-                      </span>{" "}
-                      ·{" "}
+                      </span>
+                      {" · "}
                       {m?.category === "Status"
                         ? "变化招式"
                         : `${m?.category === "Physical" ? "物理" : "特殊"} · ${m?.power || "变化威力"}`}
@@ -625,9 +698,7 @@ function PokemonCard({
                         <strong>
                           {m?.category === "Status" ? "—" : range(r)}
                         </strong>
-                        {r.spread && <small>分散修正</small>}
                         {r.variants?.length>1&&r.variants.map(v=><small key={v.weather}>{WEATHER_NAMES[v.weather]} {range(v.result)}</small>)}
-                        {id==='suckerpunch'&&<small>按成功出招试算</small>}
                       </>
                     ) : (
                       <span>{r.error ? "配置待修正" : "—"}</span>
@@ -638,11 +709,6 @@ function PokemonCard({
             })}
           </div>
         </>
-      )}
-      {index === 3 && !build.actionEnabled && (
-        <p className="passive-note">
-          此位置不主动出招。它的在场、守住与被动特性仍会影响范围伤害。
-        </p>
       )}
       <button
         className="advanced-toggle"
@@ -725,7 +791,6 @@ function Battlefield({ scene, onChange }) {
     <section className="battlefield panel">
       <div className="section-title">
         <h2>战场条件</h2>
-        <span>调整后自动计算</span>
       </div>
       <div className="field-grid">
         <FieldSelect
@@ -765,7 +830,7 @@ function Battlefield({ scene, onChange }) {
           onChange={(v) => set("gravity", v)}
         />
       </div>
-      <p className="hint weather-readout">{field.weatherMode==='manual'||(!field.weatherMode&&field.weather)?`手动天气：${WEATHER_NAMES[field.weather]}`:`自动天气：${openingWeather}`}；{field.terrainMode==='manual'||(!field.terrainMode&&field.terrain)?`手动场地：${TERRAIN_NAMES[field.terrain]}`:`自动场地：${openingTerrain}`}。开局只比较性格、能力点及道具后的速度。</p>
+      <p className="hint weather-readout">{field.weatherMode==='manual'||(!field.weatherMode&&field.weather)?`手动天气：${WEATHER_NAMES[field.weather]}`:`自动天气：${openingWeather}`}；{field.terrainMode==='manual'||(!field.terrainMode&&field.terrain)?`手动场地：${TERRAIN_NAMES[field.terrain]}`:`自动场地：${openingTerrain}`}。</p>
       <details className="field-details hazard-options">
         <summary>入场钉子（当前 HP 为吃钉前） <ChevronDown size={15}/></summary>
         <div className="side-options">{[['attacker','我方'],['defender','对方']].map(([side,label])=><div key={side}>
@@ -848,7 +913,7 @@ function OpenTeamsPage({ builds, setBuilds, scene, setScene, setPage, notify, fe
   };
   return <>
     <div className="page-heading open-teams-heading">
-      <div><p className="eyebrow">OPEN TEAMS</p><h1>公开阵容</h1><p>只收录《宝可梦冠军》赛制；内置完整66点配置，可离线查看、保存和载入。</p></div>
+      <div><h1>公开阵容<HelpTip label="补充说明">只收录《宝可梦冠军》赛制；内置完整66点配置，可离线查看、保存和载入。</HelpTip></h1></div>
       <div className="open-team-count"><b>{feed.teams.length}</b><span>公开阵容 · 离线可看</span></div>
     </div>
     <section className="panel open-team-toolbar">
@@ -901,8 +966,7 @@ function OpenTeamsPage({ builds, setBuilds, scene, setScene, setPage, notify, fe
       })}
       {!teams.length&&<section className="panel empty-state"><Trophy size={30}/><h2>没有找到阵容</h2><p>换一个选手、比赛名称或宝可梦名称试试。</p></section>}
     </div>
-    <section className="panel open-team-sources"><div><b>数据来源</b><span>队伍快照 {feed.meta.updatedAt} · 每天检查公开来源；打开 PMC 时自动检查，也可手动更新。</span></div><div>{feed.meta.sources?.map(source=><a key={source.name} href={source.url} target="_blank" rel="noopener noreferrer" title={source.role}>{source.name}<ArrowUpRight size={12}/></a>)}</div></section>
-    <p className="open-team-footnote">只收录《宝可梦冠军》已实装、配置完整且可校验的队伍。断网仍可查看已有阵容；已保存的配置不会被更新覆盖。</p>
+    <section className="panel open-team-sources"><div><b>数据来源</b><HelpTip label="补充说明"><span>队伍快照 {feed.meta.updatedAt} · 每天检查公开来源；打开 PMC 时自动检查，也可手动更新。</span><span>只收录《宝可梦冠军》已实装、配置完整且可校验的队伍。断网仍可查看已有阵容；已保存的配置不会被更新覆盖。</span></HelpTip></div><div>{feed.meta.sources?.map(source=><a key={source.name} href={source.url} target="_blank" rel="noopener noreferrer" title={source.role}>{source.name}<ArrowUpRight size={12}/></a>)}</div></section>
   </>;
 }
 
@@ -915,7 +979,7 @@ function TeamBuilderPage({draft,setDraft,builds,savedTeams,setSavedTeams,threats
   const setMember=(index,next)=>{if(locks[index])return;setDraft(current=>({...current,members:current.members.map((member,i)=>i===index?next:member)}));setThreats(null);};
   const check=()=>{try{const result=analyzeTeam(draft.members,catalog);setThreats(result);return result;}catch(error){notify(error.message);return null;}};
   return <>
-    <div className="page-heading"><div><p className="eyebrow">TEAM WORKSPACE</p><h1>我的队伍</h1><p>配置六只宝可梦，查看可能难处理的已实装对手。</p></div><button className="button" disabled={locks.some(Boolean)} onClick={()=>{setDraft(freshTeam());setThreats(null);}}><Plus size={16}/>新队伍</button></div>
+    <div className="page-heading"><div><h1>我的队伍<HelpTip label="补充说明">配置六只宝可梦，查看可能难处理的已实装对手。</HelpTip></h1></div><button className="button" disabled={locks.some(Boolean)} onClick={()=>{setDraft(freshTeam());setThreats(null);}}><Plus size={16}/>新队伍</button></div>
     <TeamImageImport catalog={catalog} language={language} disabled={locks.some(Boolean)} onImport={members=>{setDraft(current=>({...current,members}));setThreats(null);notify('截图队伍已载入当前编辑区');}}/>
     <div className="team-share-toolbar"><ShareButton kind="team" value={draft} language={language} onShare={onShare}/></div>
     <section className="panel team-builder-head"><label>队伍名称<input maxLength={80} value={draft.name} onChange={event=>setDraft(current=>({...current,name:event.target.value}))}/></label><div className="team-builder-actions"><button className="button" onClick={()=>{const result=check();if(result)notify(`已分析 ${catalog.pokemon.length} 个已实装形态`);}}><Target size={16}/>分析弱点</button><button className="button primary" onClick={()=>{if(!check())return;const saved={...clone(draft),name:draft.name.trim()||'我的队伍'};setSavedTeams(current=>current.some(team=>team.id===saved.id)?current.map(team=>team.id===saved.id?saved:team):[...current,saved]);notify('我的队伍已保存到本机');}}><Save size={16}/>保存队伍</button></div></section>
@@ -934,7 +998,7 @@ function TeamBuilderPage({draft,setDraft,builds,savedTeams,setSavedTeams,threats
         </div>
       </details>;
     })}</div>
-    {threats&&<section className="panel team-threat-section"><div className="section-title"><h2>潜在难处理的宝可梦</h2><span>对手配置未知 · 按可能风险排序</span></div><p className="hint">综合你队伍的招式、属性、特性、道具和速度，以及对手可学招式分析。对手实际配招与努力值可能改变结果。</p><div className="team-threat-list">{threats.length?threats.map(row=><article key={row.id}><Sprite species={row.id} small/><div><h3>{row.name}</h3>{row.reasons.map(reason=><p key={reason}>{reason}</p>)}</div></article>):<p className="hint">没有发现达到当前提示阈值的明显风险；这不代表没有不利对局。</p>}</div></section>}
+    {threats&&<section className="panel team-threat-section"><div className="section-title"><h2>潜在难处理的宝可梦<HelpTip label="补充说明">对手配置未知 · 按可能风险排序。综合你队伍的招式、属性、特性、道具和速度，以及对手可学招式分析。对手实际配招与努力值可能改变结果。</HelpTip></h2></div><div className="team-threat-list">{threats.length?threats.map(row=><article key={row.id}><Sprite species={row.id} small/><div><h3>{row.name}</h3>{row.reasons.map(reason=><p key={reason}>{reason}</p>)}</div></article>):<p className="hint">没有发现达到当前提示阈值的明显风险；这不代表没有不利对局。</p>}</div></section>}
     <section className="panel team-saved-section"><div className="section-title"><h2>已保存队伍</h2><span>{savedTeams.length} 支 · 存在本机，可随完整备份导出</span></div>{savedTeams.length===0?<p className="hint">保存后可在这里载入队伍继续编辑。</p>:<div className="team-saved-list">{savedTeams.map(team=><div key={team.id}><span><b>{team.name}</b><small>{team.members.map(member=>pMap[member.species]?.zh||member.species).join(' · ')}</small></span><ShareButton kind="team" value={team} language={language} onShare={onShare}/><button className="button" disabled={locks.some(Boolean)} onClick={()=>{setDraft(clone(team));setThreats(null);}}>载入</button><button className="icon-button" aria-label={`删除${team.name}`} onClick={()=>{if(confirm(`删除队伍“${team.name}”？`))setSavedTeams(current=>current.filter(value=>value.id!==team.id));}}><Trash2 size={16}/></button></div>)}</div>}</section>
   </>;
 }
@@ -963,9 +1027,6 @@ function ResultPanel({ scene, result, preview, onEnable, onShare, language, onSe
         <div className="result-placeholder">
           <Shield size={30} />
           <h3>冠军数据仍在核验</h3>
-          <p>
-            先试用界面和本地保存。社区规则试算需要你主动开启，结果不能当作游戏实测。
-          </p>
           <button className="button primary" onClick={onEnable}>
             启用社区试算
           </button>
@@ -980,9 +1041,6 @@ function ResultPanel({ scene, result, preview, onEnable, onShare, language, onSe
           <Info size={24} />
           <h3>此场景暂不能完整模拟</h3>
           <p>{result.error}</p>
-          <small>
-            单招伤害仍显示在招式列表中。不会用两段伤害直接相加来代替完整回合。
-          </small>
         </div>
       ) : (
         <>
@@ -999,14 +1057,10 @@ function ResultPanel({ scene, result, preview, onEnable, onShare, language, onSe
                 <strong>{pct(result.remaining.mean)}</strong>
               </div>
               <div>
-                <span>行动结束击倒</span>
-                <strong>{pct(result.damage.ko)}</strong>
+                <span>回合末击倒概率</span>
+                <strong>{pct(result.endKO)}</strong>
               </div>
             </div>
-          </div>
-          <div className="end-result">
-            <span>回合末击倒概率</span>
-            <b>{pct(result.endKO)}</b>
           </div>
           <details className="turn-details">
             <summary>
@@ -1035,16 +1089,6 @@ function ResultPanel({ scene, result, preview, onEnable, onShare, language, onSe
           </details>
         </>
       )}
-      <div className="result-footnote">
-        <CheckCircle2 size={14} />
-        <span>
-          只计算当前一回合，不继承上一回合状态，也不模拟下一回合触发
-          <br />
-          命中且不受状态性行动失败影响
-          <br />
-          所剩血量以目标最大 HP 为分母
-        </span>
-      </div>
       <button
         className="button share-button"
         disabled={!preview || !result || !!result.error}
@@ -1475,10 +1519,7 @@ export default function App() {
           <Info size={16} />
           <span>
             <b>社区数据预览</b>
-            <span className="notice-detail">
-              {" "}
-              · 游戏补丁版本尚未核实，试算结果仅供核对。
-            </span>
+            <HelpTip label="补充说明">游戏补丁版本尚未核实，试算结果仅供核对。</HelpTip>
           </span>
           <button onClick={() => setPage("settings")}>
             数据说明 <ArrowUpRight size={14} />
@@ -1527,7 +1568,6 @@ export default function App() {
             <>
               <div className="page-heading">
                 <div>
-                  <p className="eyebrow">BATTLE WORKSPACE</p>
                   <h1
                     className="custom-heading"
                     data-testid="workspace-heading"
@@ -1538,7 +1578,6 @@ export default function App() {
                   >
                     {heading.text || DEFAULT_HEADING.text}
                   </h1>
-                  <p>调整配置，比较伤害，找到你这一回合的选择。</p>
                 </div>
                 <div className="page-actions">
                   <button className="button" onClick={() => {setScene(s=>resetBattleState(s,catalog));notify("场上临时状态已重置，宝可梦配置已保留");}}><RotateCcw size={16}/>重置</button>
@@ -1632,21 +1671,19 @@ export default function App() {
                     onSelect={(index,selected,enabled)=>updateActor(index,{...scene.actors[index],selected,...(index===3?{actionEnabled:enabled??true}:{})})}
                   />
                   <div className="side-note">
-                    <span className="mini-ball" />{" "}
-                    <p>
-                      配置只保存在这台设备。
-                      <br />
-                      <button onClick={exportAll}>
-                        定期导出备份 <ArrowRight size={13} />
-                      </button>
-                    </p>
+                    <button onClick={exportAll}>
+                      定期导出备份 <ArrowRight size={13} />
+                    </button>
                   </div>
                 </aside>
               </div>
               {scene.mode === "compare" && (
                 <section className="panel comparison">
                   <div className="section-title">
-                    <h2>配置独立比较</h2>
+                    <h2>
+                      配置独立比较
+                      <HelpTip label="补充说明">所选配置分别攻击同一目标，不视为同时上场；比较数量不限两只。</HelpTip>
+                    </h2>
                     <button
                       className="button"
                       onClick={() => setPage("library")}
@@ -1654,9 +1691,6 @@ export default function App() {
                       从配置库选择 <ArrowRight size={15} />
                     </button>
                   </div>
-                  <p className="hint">
-                    所选配置分别攻击同一目标，不视为同时上场；比较数量不限两只。
-                  </p>
                   {selected.length === 0 ? (
                     <p className="empty-small">
                       还没有选择配置。先把宝可梦保存到配置库，再勾选需要比较的记录。
@@ -1715,11 +1749,10 @@ export default function App() {
             <>
               <div className="page-heading">
                 <div>
-                  <p className="eyebrow">YOUR POKÉMON</p>
                   <h1>
-                    配置库<span>.</span>
+                    配置库
+                    <HelpTip label="补充说明">保存不同配点，不限六只。重名配置也会分别保留。</HelpTip>
                   </h1>
-                  <p>保存不同配点，不限六只。重名配置也会分别保留。</p>
                 </div>
                 <div className="page-actions">
                   <button
@@ -1918,11 +1951,10 @@ export default function App() {
             <>
               <div className="page-heading">
                 <div>
-                  <p className="eyebrow">SAVED BATTLES</p>
                   <h1>
-                    已存场景<span>.</span>
+                    已存场景
+                    <HelpTip label="补充说明">保留保存当时的配置，计算规则随数据更新。</HelpTip>
                   </h1>
-                  <p>保留保存当时的配置，计算规则随数据更新。</p>
                 </div>
                 <button className="button" onClick={exportAll}>
                   <Download size={16} />
@@ -2012,16 +2044,15 @@ export default function App() {
             <>
               <div className="page-heading">
                 <div>
-                  <p className="eyebrow">MAKE IT YOURS</p>
                   <h1>
-                    设置<span>.</span>
+                    设置
+                    <HelpTip label="补充说明">外观和数据保存在本机，不需要账号。</HelpTip>
                   </h1>
-                  <p>外观和数据保存在本机，不需要账号。</p>
                 </div>
               </div>
               <ShareBallSettings value={shareBall} onChange={chooseShareBall} language={language}/>
               <section className="panel settings-card alias-settings">
-                <h2>自定义搜索别称</h2><p>给宝可梦、招式或道具添加熟悉的叫法，搜索时使用，正式名称保持不变。</p>
+                <h2>自定义搜索别称<HelpTip label="补充说明">给宝可梦、招式或道具添加熟悉的叫法，搜索时使用，正式名称保持不变。</HelpTip></h2>
                 <div className="alias-form">
                   <FieldSelect label="类型" value={aliasType} onChange={v=>{setAliasType(v);setAliasTarget('');}} options={[["pokemon","宝可梦"],["move","招式"],["item","道具"]]}/>
                   <SelectSearch label="选择要绑定别称的对象" options={aliasType==='pokemon'?catalog.pokemon:aliasType==='item'?itemSearchOptions(language).filter(item=>item.name):Object.values(catalog.moves)} value={aliasTarget} onChange={setAliasTarget} species={aliasType==='pokemon'}/>
@@ -2098,8 +2129,7 @@ export default function App() {
                   </button>
                 </section>
                 <section className="panel settings-card">
-                  <h2>外观</h2>
-                  <p>玻璃面板随主题调整，背景保持固定。</p>
+                  <h2>外观<HelpTip label="补充说明"><span>玻璃面板随主题调整，背景保持固定。</span><span>按屏幕方向自动切换，旋转屏幕也会切换。只设置一张时，两种方向共用；两张都未设置时使用默认背景。不同尺寸会居中裁剪。</span><span>PNG / JPG / WebP，每张最大 12 MB。图片只保存在本机。</span></HelpTip></h2>
                   {isAndroidApp&&<FieldSelect label="APP 屏幕方向" value={screenMode} onChange={v=>{setScreenMode(v);globalThis.PMCAndroid?.setScreenMode?.(v);}} options={[["auto","跟随手机旋转"],["portrait","竖屏"],["landscape","横屏"]]}/>}
                   <div className="theme-options">
                     {[
@@ -2167,9 +2197,6 @@ export default function App() {
                       </div>
                     ))}
                   </div>
-                  <p className="hint">
-                    按屏幕方向自动切换，旋转屏幕也会切换。只设置一张时，两种方向共用；两张都未设置时使用默认背景。不同尺寸会居中裁剪。
-                  </p>
                   <div className="button-row">
                     <button
                       className="button"
@@ -2182,13 +2209,10 @@ export default function App() {
                       恢复默认
                     </button>
                   </div>
-                  <small>
-                    PNG / JPG / WebP，每张最大 12 MB。图片只保存在本机。
-                  </small>
                 </section>
                 <section className="panel settings-card">
-                  <h2>安装与备份</h2>
-                  <p>{isAndroidApp ? "安卓离线版 1.4.0 · 数据与图片已内置。网页版记录请先导出，再在这里导入。" : "本地数据不会自动同步到其他设备。"}</p>
+                  <h2>安装与备份<HelpTip label="补充说明">{isAndroidApp ? "卸载或清除应用数据会丢失记录。覆盖安装同签名新版可保留记录；更新和换机前仍建议导出备份。" : "卸载或清理浏览器数据可能丢失记录。换设备前请导出备份。"}</HelpTip></h2>
+                  <p>{isAndroidApp ? "安卓离线版 1.4.1 · 数据与图片已内置。网页版记录请先导出，再在这里导入。" : "本地数据不会自动同步到其他设备。"}</p>
                   <div className="status-line">
                     <span>离线资源</span>
                     <b>
@@ -2218,9 +2242,6 @@ export default function App() {
                       导入备份
                     </button>
                   </div>
-                  <p className="hint">
-                    {isAndroidApp ? "卸载或清除应用数据会丢失记录。覆盖安装同签名新版可保留记录；更新和换机前仍建议导出备份。" : "卸载或清理浏览器数据可能丢失记录。换设备前请导出备份。"}
-                  </p>
                   <button
                     className="button"
                     onClick={async () => {
@@ -2242,7 +2263,13 @@ export default function App() {
                   </button>
                 </section>
                 <section className="panel settings-card data-card">
-                  <h2>数据与计算边界</h2>
+                  <h2>数据与计算边界<HelpTip label="补充说明"><span>{language==='ja'
+                      ? `M-Bの${rosterAudit.roster.length}件は引き続き有効です。M-Cではポケモン24種とメガシンカ6種が追加され、性別・地域・対戦に影響するフォルムを含めて${mcManifest.pokemon.length}件の設定が増えました。${spriteInfo.count}枚のフォルム画像をキャッシュ済みです。`
+                      : language==='ko'
+                        ? `M-B의 참가 항목 ${rosterAudit.roster.length}개는 계속 유효합니다. M-C에는 포켓몬 24종과 메가진화 6종이 추가되었고 성별·지역·배틀에 영향을 주는 모습까지 ${mcManifest.pokemon.length}개 설정이 늘었습니다. 모습 이미지 ${spriteInfo.count}장을 캐시했습니다.`
+                        : language==='zhHant'
+                          ? `M-B 的 ${rosterAudit.roster.length} 個參賽項目仍有效；M-C 新增 24 種寶可夢與 6 種超級進化，依性別、地區及影響對戰的外觀形態展開為 ${mcManifest.pokemon.length} 個配置項。${spriteInfo.count} 張形態圖片已快取。`
+                          : <>M-B 的 {rosterAudit.roster.length} 个参赛条目继续有效；M-C 新增 24 种宝可梦和 6 种超级进化，并按性别、地区及可影响对战的外观形态展开为 {mcManifest.pokemon.length} 个配置项。{spriteInfo.count} 张形态图片已缓存。</>}</span><span>本计算器只计算当前一回合，不继承上一回合状态，也不模拟下一回合触发。单招试算使用冠军专用引擎。回合计算尚未覆盖全部特殊招式、特性、道具、开局触发与回合末效果；复杂场景会提示限制。剧毒当前按第一回合处理。请勿据此认定游戏内击倒概率。</span></HelpTip></h2>
                   <p>
                     当前数据适用于《宝可梦冠军》1.2.0、排位规则 M-C。计算引擎为非官方工具。
                   </p>
@@ -2261,6 +2288,10 @@ export default function App() {
                     </div>
                   </div>
                   <div className="status-line">
+                    <span>软件版本</span>
+                    <b>1.4.1</b>
+                  </div>
+                  <div className="status-line">
                     <span>游戏版本 / 排位规则</span>
                     <b>{catalog.meta.gameVersion} / {catalog.meta.regulation}</b>
                   </div>
@@ -2274,18 +2305,6 @@ export default function App() {
                       {catalog.meta.source.calc.commit.slice(0, 8)} · 专用模式
                     </b>
                   </div>
-                  <p className="hint">
-                    {language==='ja'
-                      ? `M-Bの${rosterAudit.roster.length}件は引き続き有効です。M-Cではポケモン24種とメガシンカ6種が追加され、性別・地域・対戦に影響するフォルムを含めて${mcManifest.pokemon.length}件の設定が増えました。${spriteInfo.count}枚のフォルム画像をキャッシュ済みです。`
-                      : language==='ko'
-                        ? `M-B의 참가 항목 ${rosterAudit.roster.length}개는 계속 유효합니다. M-C에는 포켓몬 24종과 메가진화 6종이 추가되었고 성별·지역·배틀에 영향을 주는 모습까지 ${mcManifest.pokemon.length}개 설정이 늘었습니다. 모습 이미지 ${spriteInfo.count}장을 캐시했습니다.`
-                        : language==='zhHant'
-                          ? `M-B 的 ${rosterAudit.roster.length} 個參賽項目仍有效；M-C 新增 24 種寶可夢與 6 種超級進化，依性別、地區及影響對戰的外觀形態展開為 ${mcManifest.pokemon.length} 個配置項。${spriteInfo.count} 張形態圖片已快取。`
-                          : <>M-B 的 {rosterAudit.roster.length} 个参赛条目继续有效；M-C 新增 24 种宝可梦和 6 种超级进化，并按性别、地区及可影响对战的外观形态展开为 {mcManifest.pokemon.length} 个配置项。{spriteInfo.count} 张形态图片已缓存。</>}
-                  </p>
-                  <p className="hint">
-                    本计算器只计算当前一回合，不继承上一回合状态，也不模拟下一回合触发。单招试算使用冠军专用引擎。回合计算尚未覆盖全部特殊招式、特性、道具、开局触发与回合末效果；复杂场景会提示限制。剧毒当前按第一回合处理。请勿据此认定游戏内击倒概率。
-                  </p>
                   <div className="button-row">
                     <button
                       className="button"
@@ -2297,7 +2316,7 @@ export default function App() {
                       className="button"
                       onClick={async () => {
                         if (isAndroidApp) {
-                          notify("安卓版通过新版 APK 更新。请从原发布者获取，先导出备份，再直接覆盖安装；不要先卸载。当前版本 1.4.0。");
+                          notify("安卓版通过新版 APK 更新。请从原发布者获取，先导出备份，再直接覆盖安装；不要先卸载。当前版本 1.4.1。");
                           return;
                         }
                         if (!online) {
@@ -2372,10 +2391,6 @@ export default function App() {
           >
             讨论频道 <ExternalLink size={13} />
           </a>
-          <span>
-            PMC <span className="footer-slash">/</span> 为每一种配置，找到答案。
-          </span>
-          <span>本地优先 · PMC {APP_VERSION} · M-C {sourceVersion}</span>
         </footer>
       </div>
       {page === "calc" && (

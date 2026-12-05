@@ -2,7 +2,7 @@
 
 [简体中文](README.zh-CN.md) · [GitLab Pages](https://pmc-babb04.gitlab.io/) · [GitHub Pages mirror](https://swag-dragon86.github.io/pmc/)
 
-PMC helps Pokémon Champions players compare damage, survival and competitive builds. Version **1.4.0** includes a public browser app and a locally built Android offline app, with English, Simplified Chinese, Traditional Chinese, Japanese and Korean interfaces. The project uses React, Vite and a Champions-specific community calculation engine. It has no account service or application database.
+PMC helps Pokémon Champions players compare damage, survival and competitive builds. Version **1.4.1** includes a public browser app and a locally built Android offline app, with English, Simplified Chinese, Traditional Chinese, Japanese and Korean interfaces. The project uses React, Vite and a Champions-specific community calculation engine. It has no account service or application database.
 
 The game data targets **Champions 1.2.0, regulation M-C, season M-6**, effective September 9, 2026 at 02:00 UTC through December 2, 2026 at 01:59 UTC. This game-data version differs from the app version. The catalog includes 350 forms, 509 associated moves, 216 ability names and 166 held items, plus the no-item option. See the [official regulation announcement](https://champions-news.pokemon-home.com/en/page/816.html). Coverage does not mean that every mechanic has passed in-game validation.
 
