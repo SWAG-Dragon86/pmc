@@ -100,7 +100,7 @@ try {
     ]) {
       await page.setViewportSize(viewport);
       await check(
-        `${theme} ${device}: translucent shell and cards, full Rotom logo, no horizontal overflow`,
+        `${theme} ${device}: solid data cards, glass only on the nav bar, full Rotom logo, no horizontal overflow`,
         async () => {
           await page
             .locator(".brand-mark img")
@@ -126,9 +126,16 @@ try {
               ).position,
             };
           });
-          assert.match(state.shell, /0\.48\)/);
-          assert.match(state.panel, theme === "light" ? /0\.52\)/ : /0\.58\)/);
-          assert.match(state.blur, /blur\(10px\)/);
+          assert.equal(state.shell, "rgba(0, 0, 0, 0)");
+          assert.equal(state.blur, "none");
+          assert.equal(
+            state.panel,
+            theme === "light" ? "rgb(255, 255, 255)" : "rgb(35, 35, 43)",
+          );
+          const bar = await page
+            .locator(".topbar")
+            .evaluate((el) => getComputedStyle(el).backdropFilter);
+          assert.match(bar, /blur\(10px\)/);
           assert.equal(state.width, 516);
           assert.equal(state.logo, "./rotom-logo.webp");
           assert.equal(state.fit, "contain");
@@ -162,7 +169,7 @@ try {
     assert.deepEqual(errors, []),
   );
   await check(
-    "System light and dark themes retain their glass materials",
+    "System light and dark themes keep opaque data panels",
     async () => {
       await page.getByRole("button", { name: "设置", exact: true }).click();
       await page.getByRole("button", { name: "跟随系统", exact: true }).click();
@@ -174,9 +181,7 @@ try {
           .evaluate((el) => getComputedStyle(el).backgroundColor);
         assert.equal(
           panel,
-          colorScheme === "light"
-            ? "rgba(255, 255, 255, 0.52)"
-            : "rgba(35, 35, 43, 0.58)",
+          colorScheme === "light" ? "rgb(255, 255, 255)" : "rgb(35, 35, 43)",
         );
       }
     },
