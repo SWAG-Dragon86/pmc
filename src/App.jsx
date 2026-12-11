@@ -2270,13 +2270,7 @@ export default function App() {
                   </button>
                 </section>
                 <section className="panel settings-card data-card">
-                  <h2>数据与计算边界<HelpTip label="补充说明"><span>{language==='ja'
-                      ? `M-Bの${rosterAudit.roster.length}件は引き続き有効です。M-Cではポケモン24種とメガシンカ6種が追加され、性別・地域・対戦に影響するフォルムを含めて${mcManifest.pokemon.length}件の設定が増えました。${spriteInfo.count}枚のフォルム画像をキャッシュ済みです。`
-                      : language==='ko'
-                        ? `M-B의 참가 항목 ${rosterAudit.roster.length}개는 계속 유효합니다. M-C에는 포켓몬 24종과 메가진화 6종이 추가되었고 성별·지역·배틀에 영향을 주는 모습까지 ${mcManifest.pokemon.length}개 설정이 늘었습니다. 모습 이미지 ${spriteInfo.count}장을 캐시했습니다.`
-                        : language==='zhHant'
-                          ? `M-B 的 ${rosterAudit.roster.length} 個參賽項目仍有效；M-C 新增 24 種寶可夢與 6 種超級進化，依性別、地區及影響對戰的外觀形態展開為 ${mcManifest.pokemon.length} 個配置項。${spriteInfo.count} 張形態圖片已快取。`
-                          : <>M-B 的 {rosterAudit.roster.length} 个参赛条目继续有效；M-C 新增 24 种宝可梦和 6 种超级进化，并按性别、地区及可影响对战的外观形态展开为 {mcManifest.pokemon.length} 个配置项。{spriteInfo.count} 张形态图片已缓存。</>}</span><span>本计算器只计算当前一回合，不继承上一回合状态，也不模拟下一回合触发。单招试算使用冠军专用引擎。回合计算尚未覆盖全部特殊招式、特性、道具、开局触发与回合末效果；复杂场景会提示限制。剧毒当前按第一回合处理。请勿据此认定游戏内击倒概率。</span></HelpTip></h2>
+                  <h2>数据与计算边界<HelpTip label="补充说明"><span>{catalog.meta.label}</span><span>本计算器只计算当前一回合，不继承上一回合状态，也不模拟下一回合触发。单招试算使用冠军专用引擎。回合计算尚未覆盖全部特殊招式、特性、道具、开局触发与回合末效果；复杂场景会提示限制。剧毒当前按第一回合处理。请勿据此认定游戏内击倒概率。</span></HelpTip></h2>
                   <p>
                     {catalog.meta.label}
                   </p>
