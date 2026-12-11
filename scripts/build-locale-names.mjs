@@ -47,6 +47,9 @@ const abilities=names('abilities',catalog.abilities),items=names('items',catalog
 Object.assign(abilities['Aura Guard'],{zhHant:'氣場守護',ja:'オーラガード',ko:'오라 가드'});
 Object.assign(abilities.Eelevate,{zhHant:'電鰻飄浮',ja:'イールフロート',ko:'전기뱀장어 부유'});
 Object.assign(abilities['Fire Mane'],{zhHant:'火焰鬃毛',ja:'ほのおのたてがみ',ko:'불꽃 갈기'});
+if (abilities['Special Order']) {
+  Object.assign(abilities['Special Order'], {zhHant:'特別點單',ja:'Special Order',ko:'Special Order'});
+}
 Object.assign(items[''],{zhHant:'不攜帶道具',ja:'持ち物なし',ko:'지닌 도구 없음'});
 Object.assign(result,{pokemon,moves,abilities,items,natures});
 await writeFile(new URL('../src/data/locale-names.json',import.meta.url),JSON.stringify(result));

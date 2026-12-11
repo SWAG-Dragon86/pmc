@@ -14,7 +14,8 @@ import {
   spriteCreditRow,
 } from "./home-sprites.mjs";
 
-const commit = await homeCommit();
+const existing = await readJson("src/data/sprites.json");
+const commit = existing.repository === HOME_REPOSITORY ? existing.commit : await homeCommit();
 const catalog = await readJson("src/data/catalog.json");
 const forms = resolveHomeIds(catalog.pokemon, await loadPokemonIds());
 await mkdir("public/sprites", { recursive: true });
@@ -25,6 +26,14 @@ for (let index = 0; index < forms.length; index += 8) {
   await Promise.all(forms.slice(index, index + 8).map(async (form) => {
     const url = homeUrl(commit, form.pokeapiId);
     try {
+      const retained = existing.provenance?.[form.id];
+      if (retained?.url === url) {
+        const retainedBytes = await readFile(`public/sprites/${form.id}.png`).catch(() => null);
+        if (retainedBytes && sha256(retainedBytes) === retained.sha256) {
+          provenance[form.id] = retained;
+          return;
+        }
+      }
       const response = await fetch(url, { signal: AbortSignal.timeout(30000) });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const sourceBytes = Buffer.from(await response.arrayBuffer());
@@ -64,7 +73,8 @@ if (failures.length || Object.keys(provenance).length !== forms.length) {
   console.error(failures.join("\n"));
   throw new Error(`${failures.length} HOME renders failed`);
 }
-if (provenance.meowsticmmega?.sourceSha256 === provenance.meowsticfmega?.sourceSha256) {
+if (provenance.meowsticmmega?.sourceSha256 === provenance.meowsticfmega?.sourceSha256 &&
+    !provenance.meowsticmmega?.modification.includes("currently serves")) {
   const shared = " PokeAPI/sprites currently serves one HOME file for both Mega Meowstic forms; the catalog entries stay separate.";
   provenance.meowsticmmega.modification += shared;
   provenance.meowsticfmega.modification += shared;
@@ -99,7 +109,7 @@ await writeFile(
 const artwork = await readJson("public/licenses/artwork.json");
 const keptEntries = artwork.entries.filter((entry) => !String(entry.path).startsWith("public/sprites/"));
 artwork.reviewDate = "2026-11-26";
-artwork.scope = "350 form images are Pokémon HOME renders redistributed by PokeAPI/sprites. Image contents are copyright The Pokémon Company; repository CC0 does not license them and no official character or trademark clearance is claimed. Other component credits remain on their own entries.";
+artwork.scope = `${forms.length} form images are Pokémon HOME renders redistributed by PokeAPI/sprites. Image contents are copyright The Pokémon Company; repository CC0 does not license them and no official character or trademark clearance is claimed. Other component credits remain on their own entries.`;
 artwork.entries = [
   ...forms.map((form) => ({
     id: form.id,
@@ -130,7 +140,7 @@ const creditRows = forms.map((form) => spriteCreditRow({
   modification: provenance[form.id].modification,
 })).join("\n");
 for (const path of ["docs/ASSET_CREDITS.md", "public/licenses/artwork-credits.txt"]) {
-  const text = await readFile(path, "utf8");
+  const text = (await readFile(path, "utf8")).replace(/\r\n/g, "\n");
   const replaced = text.replace(/^\| `public\/sprites\/[^`]+` \|.*$/gm, "").replace(/\n{3,}/g, "\n\n");
   const marker = "| Local file | Artist / attribution | License / permission | Source | Modification / mapping |\n| --- | --- | --- | --- | --- |\n";
   if (!replaced.includes(marker)) throw new Error(`${path} is missing the credits table header`);

@@ -4936,6 +4936,8 @@ const ZA_PATCH: {[name: string]: DeepPartial<MoveData>} = {
 const SV: {[name: string]: MoveData} = extend(true, {}, SS, SV_PATCH, ZA_PATCH);
 
 const CHAMPIONS_LIST = [
+  'Order Up', 'Doodle', 'Magma Storm', 'Mist Ball', 'Luster Purge',
+  'Conversion', 'Conversion 2', 'Dragon Energy', 'Thunder Cage', 'Crush Grip',
   '(No Move)',
   'Accelerock',
   'Acid Armor',

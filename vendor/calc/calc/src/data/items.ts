@@ -549,6 +549,9 @@ const SV = SS.concat(
   ].sort()
 );
 const CHAMPIONS = [
+  'Choice Band', 'Choice Specs', 'Assault Vest', 'Weakness Policy',
+  'Toxic Orb', 'Flame Orb', 'Adrenaline Orb', 'Mirror Herb',
+  'Heatranite', 'Latiasite', 'Latiosite', 'Tatsugirinite',
   'Absolite Z',
   'Abomasite',
   'Absolite',

@@ -593,11 +593,18 @@ export function calculateBasePowerChampions(
     desc.moveBP = basePower;
     desc.attackerItem = attacker.item;
     break;
+  case 'Dragon Energy':
   case 'Eruption':
   case 'Water Spout':
     basePower = Math.max(1, Math.floor((150 * attacker.curHP()) / attacker.maxHP()));
     desc.moveBP = basePower;
     break;
+  case 'Crush Grip': {
+    const hpRatio = Math.floor(defender.curHP() * 4096 / defender.maxHP());
+    basePower = Math.floor(Math.floor((12000 * hpRatio + 2047) / 4096) / 100) || 1;
+    desc.moveBP = basePower;
+    break;
+  }
   case 'Flail':
   case 'Reversal':
     const p = Math.floor((48 * attacker.curHP()) / attacker.maxHP());
@@ -894,7 +901,7 @@ export function calculateAtModsChampions(
   ) {
     atMods.push(6144);
     desc.attackerAbility = attacker.ability;
-  } else if (attacker.hasAbility('Flash Fire') && attacker.abilityOn && move.hasType('Fire')) {
+  } else if ((attacker.fireBoost || (attacker.hasAbility('Flash Fire') && attacker.abilityOn)) && move.hasType('Fire')) {
     atMods.push(6144);
     desc.attackerAbility = 'Flash Fire';
   } else if (
@@ -925,6 +932,21 @@ export function calculateAtModsChampions(
   if (attacker.hasItem('Light Ball') && attacker.name.includes('Pikachu')) {
     atMods.push(8192);
     desc.attackerItem = attacker.item;
+  }
+  if ((move.category === 'Physical' && attacker.hasItem('Choice Band')) ||
+      (move.category === 'Special' && attacker.hasItem('Choice Specs'))) {
+    atMods.push(6144);
+    desc.attackerItem = attacker.item;
+  }
+  if (attacker.hasAbility('Transistor') && move.hasType('Electric')) {
+    atMods.push(5325);
+    desc.attackerAbility = attacker.ability;
+  } else if (attacker.hasAbility("Dragon's Maw") && move.hasType('Dragon')) {
+    atMods.push(6144);
+    desc.attackerAbility = attacker.ability;
+  } else if (attacker.hasAbility('Slow Start') && move.category === 'Physical') {
+    atMods.push(2048);
+    desc.attackerAbility = attacker.ability;
   }
 
   return atMods;
@@ -1005,6 +1027,10 @@ export function calculateDfModsChampions(
   } else if (defender.hasAbility('Fur Coat') && hitsPhysical) {
     dfMods.push(8192);
     desc.defenderAbility = defender.ability;
+  }
+  if (!hitsPhysical && defender.hasItem('Assault Vest')) {
+    dfMods.push(6144);
+    desc.defenderItem = defender.item;
   }
 
   return dfMods;

@@ -1,5 +1,5 @@
 import { Pokemon, Move, Field, calculate, TYPE_CHART } from "./vendor/calc.mjs";
-import { openingBranches, changeBoost, applyOpponentBoost, triggerOpportunist } from './opening.mjs';
+import { openingBranches, changeBoost, applyOpponentBoost, triggerOpportunist, isCommanding } from './opening.mjs';
 import { battleTypesOf, groundedOnTerrain } from './grounding.mjs';
 import {
   validateBuild,
@@ -47,6 +47,7 @@ export function makePokemon(build, catalog) {
     item: build.item,
     status: build.status,
     abilityOn: !!build.abilityOn,
+    fireBoost: !!build.fireBoost,
     alliesFainted: faintedAlliesOf(build),
     overrides: Object.keys(overrides).length ? overrides : undefined,
   });
@@ -206,8 +207,9 @@ export function damageFor(attacker, defender, moveId, scene, catalog) {
   const moveOverrides = {};
   if (moveId === 'grassyglide') moveOverrides.priority = priority(attacker, m, scene, catalog);
   // Scenes model entry turn. An explicitly supplied prior action makes Fake Out unavailable.
-  if (moveId === 'fakeout' && (attacker.activeMoveActions ?? 0) > 0)
-    return { rolls: Array(16).fill(0), dist: [{damage: 0, p: 1}], min: 0, max: 0, mean: 0, ko: 0, spread: false, type: m.type, category: m.category, hitDists: [[{damage: 0, p: 1}]] };
+  if (attacker.commanding || isCommanding(scene, di) ||
+      (moveId === 'fakeout' && (attacker.activeMoveActions ?? 0) > 0))
+    return { rolls: Array(16).fill(0), dist: [{damage: 0, p: 1}], min: 0, max: 0, mean: 0, ko: 0, spread, type: m.type, category: m.category, hitDists: [[{damage: 0, p: 1}]], commanding: !!attacker.commanding };
   if (moveId === 'expandingforce' && scene.field.terrain === 'Psychic' && groundedOnTerrain(attacker, scene, catalog))
     moveOverrides.target = spread ? 'allAdjacentFoes' : 'normal';
   if (!spread && ["allAdjacent", "allAdjacentFoes"].includes(m.target))
@@ -290,6 +292,7 @@ export function previewDamage(attacker, defender, moveId, scene, catalog) {
   });
   const dist=variants.flatMap(v=>v.result.dist.map(d=>({...d,p:d.p*v.p})));
   const result={...variants[0].result,...summarize(dist,openings[0].max[di],openings[0].hp[di]),dist,variants};
+  result.commanding=variants.every(v=>v.result.commanding);
   result.ko=variants.reduce((n,v)=>n+v.p*v.result.ko,0);
   return result;
 }
@@ -302,6 +305,7 @@ export function speedOf(b, scene, catalog, index) {
   if (b.status === "par" && abilityOf(b) !== "Quick Feet")
     speed = Math.floor(speed / 2);
   if (b.status && abilityOf(b) === "Quick Feet") speed = Math.floor(speed * 1.5);
+  if (abilityOf(b) === "Slow Start") speed = Math.floor(speed / 2);
   const field = scene.field,
     weather = weatherOf(scene),
     indexSide = index < 2 ? "attacker" : "defender";
@@ -504,7 +508,7 @@ const EVENT_ABILITIES = new Set([
   "Emergency Exit",
   "Poison Puppeteer",
 ]);
-export function turnLimits(scene, catalog) {
+export function turnLimits(scene, catalog, openings = openingBranches(scene, catalog)) {
   const reasons = [...duplicateSpeciesIssues(scene,catalog)];
   for (const i of activeIndices(scene)) {
     const b = scene.actors[i];
@@ -528,7 +532,7 @@ export function turnLimits(scene, catalog) {
       reasons.push(
         `尚未接入回合触发特性：${catalog.abilities.find((a) => a.name === b.ability)?.zh || b.ability}`,
       );
-    if (!b.active) continue;
+    if (!b.active || openings.every((state) => state.scene.actors[i].commanding)) continue;
     if (b.ability === "Imposter") {
       const opposite=i<2?i+2:i-2;
       if (scene.actors[opposite]?.present && scene.actors[opposite].hp>0) continue;
@@ -539,6 +543,8 @@ export function turnLimits(scene, catalog) {
       reasons.push("行动者选中的招式栏为空");
       continue;
     }
+    if (b.item === "Assault Vest" && m.category === "Status")
+      reasons.push("突击背心持有者无法使用变化招式");
     if (m.id === 'fakeout' && (b.activeMoveActions ?? 0) > 0)
       reasons.push('击掌奇袭仅能在入场首回合使用；当前配置已记录先前行动');
     if (
@@ -601,7 +607,7 @@ function statusMove(state, index, m, catalog) {
       const recipients=m.target==='allAdjacentFoes'?activeIndices(state.scene).filter(i=>(i<2)!==(index<2)):[targetIndex];
       for(const di of recipients) {
         const defender=state.scene.actors[di];
-        if(!defender.present||defender.protected)continue;
+        if(!defender.present||defender.protected||isCommanding(state.scene,di))continue;
         const opponent=(di<2)!==(index<2),ignored=abilityOf(b)==='Mold Breaker';
         if(opponent&&abilityOf(b)==='Prankster'&&battleTypesOf(defender,state.scene,catalog).includes('Dark')) {
           log.push(`${defender.name} 不受恶作剧之心强化的变化招式影响`);continue;
@@ -619,7 +625,7 @@ function statusMove(state, index, m, catalog) {
       }
     }
   }
-  else if (m.status && !target.protected && !target.status) {
+  else if (m.status && !target.protected && !target.status && !isCommanding(state.scene,targetIndex)) {
     const opponent=(targetIndex<2)!==(index<2),ignored=abilityOf(b)==='Mold Breaker';
     if(opponent&&abilityOf(b)==='Prankster'&&battleTypesOf(target,state.scene,catalog).includes('Dark'))
       log.push(`${target.name} 不受恶作剧之心强化的变化招式影响`);
@@ -865,7 +871,7 @@ function afterHit(s, ai, di, m, amount, catalog) {
       s.log.push(`${d.name} ${abilityName(ability, catalog)}吸收招式${s.hp[di] > before ? "并回复最大 HP 的 1/4" : ""}`);
     }
     if (type === "Fire" && ability === "Flash Fire") {
-      d.abilityOn = true;
+      d.fireBoost = true;
       s.log.push(`${d.name} 引火被激活`);
     }
     if (type === "Grass" && ability === "Sap Sipper") {
@@ -916,6 +922,18 @@ function afterHit(s, ai, di, m, amount, catalog) {
     }
   }
   if (loss > 0) {
+    if (d.item === "Weakness Policy" && s.hp[di] > 0) {
+      const effectiveness = battleTypesOf(d, s.scene, catalog)
+        .reduce((value, type) => value * (TYPE_CHART[0][m.type]?.[type] ?? 1), 1);
+      if (effectiveness > 1 && (d.boosts.atk < 6 || d.boosts.spa < 6)) {
+        recordConsumedItem(s, di, d.item);
+        d.item = "";
+        updateUnburden(d);
+        s.log.push(`${d.name} 弱点保险触发`);
+        triggerOpportunist(s, di, changeBoost(d, { atk: 2, spa: 2 }));
+        applySymbiosis(s, di, catalog);
+      }
+    }
     if (d.item === 'Air Balloon') {
       recordConsumedItem(s, di, d.item);
       d.item = '';
@@ -1078,8 +1096,10 @@ function mergeStates(states) {
         a.ability,
         a.currentAbility,
         a.abilityOn,
+        a.fireBoost,
         a.battleTypes,
         a.battleForm,
+        a.commanding,
         a.berserkPending,
         a.protected,
       ]),
@@ -1161,6 +1181,11 @@ function endTurn(state, catalog) {
       if (b.status === "tox") hurt(1 / 16);
     }
     state.hp[i] = hp;
+    const orbStatus = b.item === "Flame Orb" ? "brn" : b.item === "Toxic Orb" ? "tox" : "";
+    if (hp > 0 && orbStatus && !b.status && canReceiveStatus(state, i, orbStatus, catalog)) {
+      b.status = orbStatus;
+      state.log.push(`${b.name} ${itemName(b.item, catalog)}触发`);
+    }
     b.hp = (hp / max) * 100;
     if(beforeTurnEnd>0&&hp===0)triggerReceiver(state,i,catalog);
   }
@@ -1249,9 +1274,9 @@ function itemRecoveryBranches(input,catalog,processed=[]) {
 export function simulateTurn(scene, catalog) {
   try {
     scene = withMandatoryActions(scene);
-    const limits = turnLimits(scene, catalog);
-    if (limits.length) return { error: limits.join("；") };
     let states=openingBranches(scene,catalog);
+    const limits = turnLimits(scene, catalog, states);
+    if (limits.length) return { error: limits.join("；") };
     const max=states[0].max,hp=states[0].hp;
     const opening=states.map(s=>({weather:s.openingWeather,probability:s.p*100,log:s.openingLog,remaining:s.hp.map((v,i)=>v/max[i]*100),boosts:s.scene.actors.map(b=>clone(b.boosts))}));
     states.forEach(s=>{s.log=[];});
@@ -1281,13 +1306,13 @@ export function simulateTurn(scene, catalog) {
       timelineMap.set(key,row);
     }
     const acting = activeIndices(scene).filter(
-      (i) => scene.actors[i].active && scene.actors[i].present,
+      (i) => scene.actors[i].active && scene.actors[i].present && !states.every((state) => state.scene.actors[i].commanding),
     );
     for (let step = 0; step < acting.length; step++) {
       let out = [];
       for (const s of states) {
         const available = acting.filter(
-          (i) => !s.done.includes(i) && s.hp[i] > 0,
+          (i) => !s.done.includes(i) && s.hp[i] > 0 && !s.scene.actors[i].commanding,
         );
         if (!available.length) {
           out.push(s);
@@ -1364,7 +1389,12 @@ export function simulateTurn(scene, catalog) {
           let branches = [state];
           state.didDamage = false;
           const affected = targets(state.scene, ai, m, catalog).filter(
-            (i) => state.hp[i] > 0 && state.scene.actors[i].present,
+            (i) => {
+              if (state.hp[i] <= 0 || !state.scene.actors[i].present) return false;
+              if (!isCommanding(state.scene, i)) return true;
+              state.log.push(`${state.scene.actors[i].name} 在吃吼霸口中，避开 ${m.zh}`);
+              return false;
+            },
           );
           const selectedTarget = ai < 2 ? state.scene.target : actor.target || 0;
           if (
@@ -1444,6 +1474,13 @@ export function simulateTurn(scene, catalog) {
             if (branch.didDamage) {
               const raised = changeBoost(a, m.self?.boosts);
               triggerOpportunist(branch, ai, raised);
+              const fish = branch.scene.actors[partnerIndex(ai)];
+              if (m.id === 'orderup' && a.species === 'dondozo' && fish?.commanding && branch.hp[ai] > 0) {
+                const stat = fish.species === 'tatsugiridroopy' ? 'def' : fish.species === 'tatsugiristretchy' ? 'spe' : 'atk';
+                const boost = changeBoost(a, { [stat]: 1 });
+                if (boost[stat]) branch.log.push(`${a.name} 上菜：${{ atk: '攻击', def: '防御', spe: '速度' }[stat]} +1`);
+                triggerOpportunist(branch, ai, boost);
+              }
             }
             const beforeLifeOrb = branch.hp[ai];
             if (

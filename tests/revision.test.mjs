@@ -59,7 +59,7 @@ test("every catalog species has a local real PNG, no missing image placeholders"
       p.id,
     );
   }
-  const css = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8").replace(/\r\n/g, "\n");
   assert.equal(css.includes(".sprite {\n  width: 84px;\n  height: 84px;\n  object-fit: contain;\n  image-rendering: auto;"), true);
   assert.equal(css.includes(".share-ball-grid img { width:42px;height:42px;object-fit:contain;image-rendering:pixelated; }"), true);
 });

@@ -38,8 +38,7 @@ import {
 import { pinyin } from "pinyin-pro";
 import catalog from "./data/catalog.json" with { type: 'json' };
 import spriteInfo from "./data/sprites.json";
-import rosterAudit from "./data/roster-audit.json";
-import mcManifest from "./data/mc-manifest.json";
+import packageInfo from "../package.json" with { type: "json" };
 import openTeams from "./data/open-teams.json";
 import { validateTeamFeed, fetchTeamFeed, TEAM_FEED_STORAGE_KEY } from "./team-feed.mjs";
 import {
@@ -86,6 +85,7 @@ import { ShareButton, SharingDialog, SharingImport } from './Sharing.jsx';
 import { shareText, localTime } from './sharing-language.mjs';
 
 const pct = (n) => `${Math.max(0, n || 0).toFixed(1)}%`;
+const APP_VERSION = packageInfo.version;
 const range = (r) => `${pct(r.min)} – ${pct(r.max)}`;
 
 const pMap = Object.fromEntries(catalog.pokemon.map((p) => [p.id, p]));
@@ -396,7 +396,7 @@ function PokemonCard({
   let recommended = -1;
   results.forEach((r, i) => {
     if (
-      !r.error &&
+      !r.error && !r.commanding &&
       catalog.moves[build.moves[i]]?.category !== "Status" &&
       (recommended < 0 || r.mean > results[recommended].mean + 1e-10)
     )
@@ -696,7 +696,7 @@ function PokemonCard({
                     {preview && !r.error ? (
                       <>
                         <strong>
-                          {m?.category === "Status" ? "—" : range(r)}
+                          {r.commanding || m?.category === "Status" ? "—" : range(r)}
                         </strong>
                         {r.variants?.length>1&&r.variants.map(v=><small key={v.weather}>{WEATHER_NAMES[v.weather]} {range(v.result)}</small>)}
                       </>
@@ -785,7 +785,13 @@ function Battlefield({ scene, onChange }) {
   const field = scene.field;
   let openingWeather='配置待核对';
   let openingTerrain='配置待核对';
-  try { const branches=openingBranches(scene,catalog);openingWeather=[...new Set(branches.map(w=>WEATHER_NAMES[w.openingWeather]))].join(' / ');openingTerrain=[...new Set(branches.map(w=>TERRAIN_NAMES[w.scene.field.terrain]))].join(' / '); } catch { /* Invalid edits retain the controls and show validation in the result panel. */ }
+  let commanderNotes=[];
+  try {
+    const branches=openingBranches(scene,catalog);
+    openingWeather=[...new Set(branches.map(w=>WEATHER_NAMES[w.openingWeather]))].join(' / ');
+    openingTerrain=[...new Set(branches.map(w=>TERRAIN_NAMES[w.scene.field.terrain]))].join(' / ');
+    commanderNotes=[...new Set(branches.flatMap(branch=>branch.openingLog.filter(line=>line.includes(' 发号施令：'))))];
+  } catch { /* Invalid edits retain the controls and show validation in the result panel. */ }
   const set = (k, v) => onChange({ ...scene, field: { ...field, [k]: v } });
   return (
     <section className="battlefield panel">
@@ -830,7 +836,8 @@ function Battlefield({ scene, onChange }) {
           onChange={(v) => set("gravity", v)}
         />
       </div>
-      <p className="hint weather-readout">{field.weatherMode==='manual'||(!field.weatherMode&&field.weather)?`手动天气：${WEATHER_NAMES[field.weather]}`:`自动天气：${openingWeather}`}；{field.terrainMode==='manual'||(!field.terrainMode&&field.terrain)?`手动场地：${TERRAIN_NAMES[field.terrain]}`:`自动场地：${openingTerrain}`}。</p>
+      <p className="hint weather-readout">{field.weatherMode==='manual'||(!field.weatherMode&&field.weather)?`手动天气：${WEATHER_NAMES[field.weather]}`:`自动天气：${openingWeather}`}；{field.terrainMode==='manual'||(!field.terrainMode&&field.terrain)?`手动场地：${TERRAIN_NAMES[field.terrain]}`:`自动场地：${openingTerrain}`}。开局只比较性格、能力点及道具后的速度。</p>
+      {commanderNotes.map(note=><p className="hint weather-readout" key={note}>{note}</p>)}
       <details className="field-details hazard-options">
         <summary>入场钉子（当前 HP 为吃钉前） <ChevronDown size={15}/></summary>
         <div className="side-options">{[['attacker','我方'],['defender','对方']].map(([side,label])=><div key={side}>
@@ -2263,15 +2270,9 @@ export default function App() {
                   </button>
                 </section>
                 <section className="panel settings-card data-card">
-                  <h2>数据与计算边界<HelpTip label="补充说明"><span>{language==='ja'
-                      ? `M-Bの${rosterAudit.roster.length}件は引き続き有効です。M-Cではポケモン24種とメガシンカ6種が追加され、性別・地域・対戦に影響するフォルムを含めて${mcManifest.pokemon.length}件の設定が増えました。${spriteInfo.count}枚のフォルム画像をキャッシュ済みです。`
-                      : language==='ko'
-                        ? `M-B의 참가 항목 ${rosterAudit.roster.length}개는 계속 유효합니다. M-C에는 포켓몬 24종과 메가진화 6종이 추가되었고 성별·지역·배틀에 영향을 주는 모습까지 ${mcManifest.pokemon.length}개 설정이 늘었습니다. 모습 이미지 ${spriteInfo.count}장을 캐시했습니다.`
-                        : language==='zhHant'
-                          ? `M-B 的 ${rosterAudit.roster.length} 個參賽項目仍有效；M-C 新增 24 種寶可夢與 6 種超級進化，依性別、地區及影響對戰的外觀形態展開為 ${mcManifest.pokemon.length} 個配置項。${spriteInfo.count} 張形態圖片已快取。`
-                          : <>M-B 的 {rosterAudit.roster.length} 个参赛条目继续有效；M-C 新增 24 种宝可梦和 6 种超级进化，并按性别、地区及可影响对战的外观形态展开为 {mcManifest.pokemon.length} 个配置项。{spriteInfo.count} 张形态图片已缓存。</>}</span><span>本计算器只计算当前一回合，不继承上一回合状态，也不模拟下一回合触发。单招试算使用冠军专用引擎。回合计算尚未覆盖全部特殊招式、特性、道具、开局触发与回合末效果；复杂场景会提示限制。剧毒当前按第一回合处理。请勿据此认定游戏内击倒概率。</span></HelpTip></h2>
+                  <h2>数据与计算边界<HelpTip label="补充说明"><span>{catalog.meta.label}</span><span>本计算器只计算当前一回合，不继承上一回合状态，也不模拟下一回合触发。单招试算使用冠军专用引擎。回合计算尚未覆盖全部特殊招式、特性、道具、开局触发与回合末效果；复杂场景会提示限制。剧毒当前按第一回合处理。请勿据此认定游戏内击倒概率。</span></HelpTip></h2>
                   <p>
-                    当前数据适用于《宝可梦冠军》1.2.0、排位规则 M-C。计算引擎为非官方工具。
+                    {catalog.meta.label}
                   </p>
                   <div className="data-summary">
                     <div>
@@ -2289,7 +2290,7 @@ export default function App() {
                   </div>
                   <div className="status-line">
                     <span>软件版本</span>
-                    <b>1.4.2</b>
+                    <b>{APP_VERSION}</b>
                   </div>
                   <div className="status-line">
                     <span>游戏版本 / 排位规则</span>
@@ -2305,6 +2306,15 @@ export default function App() {
                       {catalog.meta.source.calc.commit.slice(0, 8)} · 专用模式
                     </b>
                   </div>
+                  <p className="hint">
+                    {catalog.meta.pendingRoster?.length > 0 && (
+                      language === 'en' ? `${catalog.meta.pendingRoster.length} new forms are awaiting verified Champions learnsets.`
+                      : language === 'ja' ? `新しい${catalog.meta.pendingRoster.length}種のフォルムは習得技の確認待ちです。`
+                      : language === 'ko' ? `신규 모습 ${catalog.meta.pendingRoster.length}개의 습득 기술을 확인 중입니다.`
+                      : language === 'zhHant' ? `${catalog.meta.pendingRoster.length} 個新增形態待確認可學招式。`
+                      : `${catalog.meta.pendingRoster.length} 个新增形态待确认可学招式。`
+                    )}
+                  </p>
                   <div className="button-row">
                     <button
                       className="button"
@@ -2349,7 +2359,7 @@ export default function App() {
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      官方公告 / M-C <ArrowUpRight size={13} />
+                      官方公告 / {catalog.meta.regulation} <ArrowUpRight size={13} />
                     </a>
                     <a
                       href={`https://github.com/smogon/damage-calc/tree/${catalog.meta.source.calc.commit}`}
@@ -2391,6 +2401,7 @@ export default function App() {
           >
             讨论频道 <ExternalLink size={13} />
           </a>
+          <span>本地优先 · PMC {APP_VERSION} · {catalog.meta.regulation} {catalog.meta.status === 'preview-regulation' ? '预览 · ' : ''}{sourceVersion}</span>
         </footer>
       </div>
       {page === "calc" && (

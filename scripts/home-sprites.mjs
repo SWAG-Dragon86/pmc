@@ -49,6 +49,8 @@ const IDENTIFIER_OVERRIDE = {
   aegislash: "aegislash-shield",
   palafin: "palafin-zero",
   morpeko: "morpeko-full-belly",
+  "greninja-bond": "greninja-battle-bond",
+  tatsugiri: "tatsugiri-curly",
 };
 
 export function homeIdentifier(spriteSlug) {

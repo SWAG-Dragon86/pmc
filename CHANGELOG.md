@@ -2,6 +2,10 @@
 
 Dates below follow the existing repository's commit dates (Asia/Seoul). They establish source history, not a claim that a package reached an app store or that a GitHub Release exists.
 
+## 1.4.3 · 2026-12-12
+
+- 合并 Regulation M-D 数据 + 数据区实底化。
+
 ## 1.4.2 · 2026-12-12
 
 - 数据区改为实底，玻璃只保留在导航层，网页版。

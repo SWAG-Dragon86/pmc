@@ -20,6 +20,27 @@ export function hasFriendGuard(scene,side) {
 const speciesOf = (b,c) => c.pokemon.find(p=>p.id===b.species);
 const abilityName = (ability,c) => c.abilities.find(a=>a.name===ability)?.zh||ability;
 const partnerIndex = (index) => index < 2 ? 1-index : 5-index;
+export function isCommanding(scene, index) {
+  const partner = scene.actors[partnerIndex(index)];
+  return !!scene.actors[index]?.commanding && !!partner?.present && partner.hp > 0;
+}
+
+function applyCommander(state, catalog, live) {
+  if (state.scene.mode !== 'double') return;
+  for (const index of live) {
+    const fish = state.scene.actors[index];
+    const allyIndex = partnerIndex(index);
+    const dondozo = state.scene.actors[allyIndex];
+    if (fish.transformed || abilityOf(fish) !== 'Commander' || speciesOf(fish, catalog)?.base !== 'tatsugiri' ||
+        !live.includes(allyIndex) || dondozo.transformed || dondozo.species !== 'dondozo') continue;
+
+    fish.commanding = true;
+    const raised = changeBoost(dondozo, { atk: 2, def: 2, spa: 2, spd: 2, spe: 2 });
+    const stages = Object.entries(raised).map(([key, delta]) => `${STAT_NAMES[key]} ${delta > 0 ? '+' : ''}${delta}`);
+    state.log.push(`${fish.name} 发号施令：进入 ${dondozo.name} 口中，本回合不行动。${stages.length ? `${dondozo.name} ${stages.join('、')}。` : ''}`);
+    triggerOpportunist(state, allyIndex, raised);
+  }
+}
 function triggerOpeningReceiver(state,faintedIndex,catalog) {
   if(state.scene.mode!=='double')return;
   const receiverIndex=partnerIndex(faintedIndex),receiver=state.scene.actors[receiverIndex];
@@ -59,11 +80,24 @@ export function triggerOpportunist(state, boostedIndex, applied) {
   if(!Object.keys(gains).length)return;
   for(const i of activeIndices(state.scene)) {
     const b=state.scene.actors[i];
-    if((i<2)===(boostedIndex<2)||!b.present||state.hp[i]<=0||abilityOf(b)!=='Opportunist')continue;
-    const copied=changeBoost(b,gains);
-    if(!Object.keys(copied).length)continue;
-    state.log.push(`${b.name} 跟风：${Object.keys(copied).map(k=>`${STAT_NAMES[k]||k} ${b.boosts[k]>0?'+':''}${b.boosts[k]}`).join('、')}`);
+    if((i<2)===(boostedIndex<2)||!b.present||state.hp[i]<=0)continue;
+    if(abilityOf(b)==='Opportunist') {
+      const copied=changeBoost(b,gains);
+      if(Object.keys(copied).length) state.log.push(`${b.name} 跟风：${Object.keys(copied).map(k=>`${STAT_NAMES[k]||k} ${b.boosts[k]>0?'+':''}${b.boosts[k]}`).join('、')}`);
+    }
+    if(b.item==='Mirror Herb') {
+      consumeBoostItem(state,i);
+      changeBoost(b,gains);
+      state.log.push(`${b.name} 模仿香草复制了能力提升`);
+    }
   }
+}
+function consumeBoostItem(state,index) {
+  const actor=state.scene.actors[index];
+  state.consumedItems=(state.consumedItems||[]).filter(entry=>entry.index!==index);
+  state.consumedItems.push({index,item:actor.item});
+  actor.item='';
+  if(abilityOf(actor)==='Unburden')actor.abilityOn=true;
 }
 function triggerDropAbility(state,di,applied,opponent,guaranteed) {
   const d=state.scene.actors[di];
@@ -107,6 +141,13 @@ export function applyOpponentBoost(state,ai,di,changes,label,guaranteed=true,cat
     if(flowerVeil)for(const key of Object.keys(allowed))if(allowed[key]<0)delete allowed[key];
   }
   const applied=changeBoost(d,allowed);
+  if(opponent&&label==='威吓'&&d.item==='Adrenaline Orb'&&d.boosts.spe<6&&
+    !['Inner Focus','Own Tempo','Oblivious','Scrappy'].includes(abilityOf(d))) {
+    consumeBoostItem(state,di);
+    const raised=changeBoost(d,{spe:1});
+    state.log.push(`${d.name} 胆怯球触发`);
+    triggerOpportunist(state,di,raised);
+  }
   if(!Object.keys(applied).length) { state.log.push(`${d.name}：${label}未造成能力变化`); return; }
   const describe=()=>Object.keys(applied).map(k=>`${STAT_NAMES[k]||k} ${d.boosts[k]>0?'+':''}${d.boosts[k]}`).join('、');
   state.log.push(`${a.name} ${label} → ${d.name}：${describe()}`);
@@ -212,6 +253,11 @@ export function openingBranches(input,catalog) {
     const terrain=terrainCandidates(currentScene,catalog,currentLive);
     for(const ai of [...currentLive].sort((a,b)=>entrySpeed(currentScene.actors[b],catalog)-entrySpeed(currentScene.actors[a],catalog))) {
       const ability=abilityOf(currentScene.actors[ai]);
+      if(ability==='Special Order') {
+        const raised=changeBoost(currentScene.actors[ai],{spa:1});
+        triggerOpportunist(current,ai,raised);
+        current.log.push(`${currentScene.actors[ai].name} 特攻提升 1 级`);
+      }
       if(ability==='Screen Cleaner') {
         for(const side of ['attacker','defender']) {
           currentScene.field[side].isReflect=false;
@@ -241,6 +287,7 @@ export function openingBranches(input,catalog) {
         for(const di of currentLive)if((ai<2)!==(di<2))applyOpponentBoost(current,ai,di,changes,label,true,catalog);
       }
     }
+    applyCommander(current, catalog, currentLive);
     return weather.flatMap(w=>terrain.map(t=>{
       const result=clone(current);result.p=current.p*w.p*t.p;result.scene.field.weather=w.weather;result.scene.field.terrain=t.terrain;
       result.scene.field.openingApplied=true;result.openingWeather=w.weather;

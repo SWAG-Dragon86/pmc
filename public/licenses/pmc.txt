@@ -1,4 +1,4 @@
-PMC 1.4.2 - original program code
+PMC 1.4.3 - original program code
 SPDX-License-Identifier: GPL-3.0-or-later
 Copyright (C) 2026 PMC contributors
 
