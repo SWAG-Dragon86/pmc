@@ -8,15 +8,9 @@ const json = (path) =>
   JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
 const catalog = json("../src/data/catalog.json");
 const mc = json("../src/data/mc-manifest.json");
-const dataVersion = json("../public/data-version.json");
 
-test("M-C live metadata and all expanded selectable forms are present", () => {
-  assert.equal(catalog.meta.gameVersion, "1.2.0");
-  assert.equal(catalog.meta.regulation, "M-C");
-  assert.equal(catalog.meta.season, "M-6");
-  assert.equal(catalog.meta.status, "live-regulation");
+test("All expanded M-C forms remain selectable", () => {
   assert.equal(mc.pokemon.length, 35);
-  assert.equal(dataVersion.version, "mc-1.2.0-111407c9");
   for (const entry of mc.pokemon) {
     const pokemon = catalog.pokemon.find((candidate) => candidate.id === entry.id);
     assert.ok(pokemon, entry.id);

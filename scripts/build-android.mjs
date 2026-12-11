@@ -55,11 +55,12 @@ run(aapt, ["link", "-o", join(stage, "unsigned.apk"), "-I", androidJar,
   "--auto-add-overlay", join(stage, "resources.zip")]);
 run(javac, ["-encoding", "UTF-8", "-source", "8", "-target", "8", "-classpath", androidJar,
   "-d", join(stage, "classes"), join(root, "android/src/cn/pmc/calculator/MainActivity.java")]);
-run(jar, ["cf", join(stage, "classes.jar"), "-C", join(stage, "classes"), "."]);
+const jarTemp = `-J-Djava.io.tmpdir=${stage}`;
+run(jar, [jarTemp, "cf", join(stage, "classes.jar"), "-C", join(stage, "classes"), "."]);
 run(java, ["-cp", d8, "com.android.tools.r8.D8", "--release", "--min-api", "26", "--lib", androidJar,
   "--output", join(stage, "dex"), join(stage, "classes.jar")]);
 // jar uses APK-compatible forward slashes; Windows aapt2 -A may emit backslashes.
-run(jar, ["uf", join(stage, "unsigned.apk"), "-C", join(stage, "dex"), "classes.dex", "-C", stage, "assets"]);
+run(jar, [jarTemp, "uf", join(stage, "unsigned.apk"), "-C", join(stage, "dex"), "classes.dex", "-C", stage, "assets"]);
 run(zipalign, ["-f", "-p", "4", join(stage, "unsigned.apk"), join(stage, "aligned.apk")]);
 
 const manifest=readFileSync(join(root,'android/AndroidManifest.xml'),'utf8');

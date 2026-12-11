@@ -37,16 +37,18 @@ test('Automatic Friend Guard can be disabled and re-enabled manually',()=>{
  s.field.defender.friendGuardOverride=true;s.field.defender.isFriendGuard=true;assert.equal(hit(),normal);
 });
 
-test('Web 1.4.2 is separate from the unchanged Android 1.4.1 package',()=>{
+test('Web 1.4.3 is separate from the unchanged Android 1.4.1 package',()=>{
  const manifest=readFileSync('android/AndroidManifest.xml','utf8'),app=readFileSync('src/App.jsx','utf8'),english=readFileSync('src/english-ui.mjs','utf8');
  const android=manifest.match(/android:versionName="([^"]+)"/)[1];
+ const code=manifest.match(/android:versionCode="([^"]+)"/)[1];
  const web=JSON.parse(readFileSync('package.json','utf8')).version;
- assert.equal(android,'1.4.1');assert.equal(web,'1.4.2');
+ assert.equal(android,'1.4.1');assert.equal(code,'9');assert.equal(web,'1.4.3');
  assert(app.includes(`安卓离线版 ${android}`));assert(app.includes(`当前版本 ${android}`));
  assert(english.includes(`安卓离线版 ${android}`));assert(english.includes(`Current version: ${android}`));
- assert(app.includes(`<b>${web}</b>`));
+ assert(app.includes('{APP_VERSION}'));
  const s=defaultScene(c);const report=buildReport(s,simulateTurn(s,c),c).map(r=>r.text).join('\n');
- assert.match(report,/PMC 1\.4\.2 · Champions/);assert.doesNotMatch(report,/PMC 1\.4\.1/);
+ assert.match(report,/PMC 1\.4\.3 · /);assert.match(report,/M-D/);
+ assert.doesNotMatch(report,/PMC 1\.4\.[012]/);
 });
 
 test('Calculator clearly states its one-turn boundary',()=>{
