@@ -15,6 +15,10 @@
   --surface: rgba(245, 245, 244, 0.88);
   --glass-shell: rgba(249, 249, 248, 0.48);
   --solid-surface: #f5f4f3;
+  --solid-canvas: var(--solid-surface);
+  --solid-panel: #ffffff;
+  /* Nav frost stays readable on the red half of the wallpaper. */
+  --bar-glass: rgba(249, 249, 248, 0.96);
   --overlay: rgba(249, 249, 248, 0.9);
   --glass-edge: rgba(255, 255, 255, 0.48);
   --accent: #b83238;
@@ -141,17 +145,25 @@ input::-webkit-inner-spin-button {
   width: calc(100% - 48px);
   max-width: 1540px;
   margin: 24px auto 40px;
-  /* Web frosted-glass approximation; keep the user's wallpaper visible. */
-  background: var(--glass-shell);
+  display: flex;
+  flex-direction: column;
+  /* Transparent frame. Frost lives on the nav bar; the data area is solid. */
+  background: transparent;
   border: 1px solid rgba(255, 255, 255, 0.75);
   border-radius: 22px;
   box-shadow:
     0 18px 90px rgba(42, 9, 13, 0.18),
     inset 0 1px 0 #fff;
-  backdrop-filter: blur(10px) saturate(1.12);
-  -webkit-backdrop-filter: blur(10px) saturate(1.12);
   overflow: hidden;
   min-height: calc(100vh - 64px);
+}
+.app-shell > * {
+  flex-shrink: 0;
+}
+.app-shell::after {
+  content: "";
+  flex: 1 0 auto;
+  background: var(--solid-canvas);
 }
 .topbar {
   height: 86px;
@@ -161,6 +173,9 @@ input::-webkit-inner-spin-button {
   justify-content: space-between;
   gap: 25px;
   border-bottom: 1px solid var(--line);
+  background: var(--bar-glass);
+  backdrop-filter: blur(10px) saturate(1.12);
+  -webkit-backdrop-filter: blur(10px) saturate(1.12);
 }
 .brand {
   display: flex;
@@ -256,7 +271,9 @@ input::-webkit-inner-spin-button {
   align-items: center;
   gap: 9px;
   padding: 10px 35px;
-  background: rgba(197, 159, 90, 0.09);
+  background:
+    linear-gradient(rgba(197, 159, 90, 0.09), rgba(197, 159, 90, 0.09)),
+    var(--solid-canvas);
   font-size: 12px;
   color: #624320;
 }
@@ -275,6 +292,7 @@ input::-webkit-inner-spin-button {
 }
 main {
   padding: 32px 34px 36px;
+  background: var(--solid-canvas);
 }
 .page-heading {
   display: flex;
@@ -487,8 +505,8 @@ main {
 }
 .panel,
 .pokemon-card {
-  background: var(--panel);
-  border: 1px solid var(--glass-edge);
+  background: var(--solid-panel);
+  border: 1px solid var(--line);
   border-radius: 13px;
   box-shadow: var(--shadow);
 }
@@ -1349,9 +1367,12 @@ footer {
   display: flex;
   justify-content: space-between;
   gap: 15px;
-  margin: 0 34px;
-  padding: 21px 0;
-  border-top: 1px solid var(--line);
+  margin: 0;
+  padding: 21px 34px;
+  background:
+    linear-gradient(var(--line), var(--line)) 34px 0 / calc(100% - 68px) 1px
+      no-repeat,
+    var(--solid-canvas);
   font-size: 12px;
   color: var(--muted);
 }
@@ -1496,7 +1517,9 @@ footer {
 .error-banner,
 .update-banner {
   padding: 14px 34px;
-  background: #b8323814;
+  background:
+    linear-gradient(#b8323814, #b8323814),
+    var(--solid-canvas);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1817,6 +1840,9 @@ footer {
   --panel: rgba(35, 35, 43, 0.58);
   --glass-shell: rgba(24, 25, 31, 0.48);
   --solid-surface: #23232b;
+  --solid-canvas: rgb(24, 25, 31);
+  --solid-panel: var(--solid-surface);
+  --bar-glass: rgba(35, 35, 43, 0.96);
   --overlay: rgba(35, 35, 43, 0.92);
   --glass-edge: rgba(255, 255, 255, 0.16);
   --input: rgba(26, 27, 33, 0.75);
@@ -1831,7 +1857,7 @@ footer {
   color: color-mix(in srgb, var(--type) 42%, #fff);
 }
 :root[data-theme="dark"] .app-shell {
-  background: var(--glass-shell);
+  background: transparent;
   border-color: #ffffff20;
   box-shadow:
     0 18px 80px #0004,
@@ -1867,6 +1893,9 @@ footer {
     --panel: rgba(35, 35, 43, 0.58);
     --glass-shell: rgba(24, 25, 31, 0.48);
     --solid-surface: #23232b;
+    --solid-canvas: rgb(24, 25, 31);
+    --solid-panel: var(--solid-surface);
+    --bar-glass: rgba(35, 35, 43, 0.96);
     --overlay: rgba(35, 35, 43, 0.92);
     --glass-edge: rgba(255, 255, 255, 0.16);
     --input: rgba(26, 27, 33, 0.75);
@@ -1881,7 +1910,7 @@ footer {
     color: color-mix(in srgb, var(--type) 42%, #fff);
   }
   :root[data-theme="system"] .app-shell {
-    background: var(--glass-shell);
+    background: transparent;
     border-color: #ffffff20;
     box-shadow:
       0 18px 80px #0004,
@@ -2328,9 +2357,9 @@ footer {
     right: 0;
     bottom: 0;
     padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
-    background: var(--panel);
-    backdrop-filter: blur(28px);
-    -webkit-backdrop-filter: blur(28px);
+    background: var(--solid-panel);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
     border-top: 1px solid var(--line);
     box-shadow: 0 -6px 30px #28202c0b;
   }
@@ -2481,8 +2510,12 @@ footer {
     font-size: 12px;
   }
   footer {
-    margin: 0 15px;
-    padding: 19px 0;
+    margin: 0;
+    padding: 19px 15px;
+    background:
+      linear-gradient(var(--line), var(--line)) 15px 0 / calc(100% - 30px) 1px
+        no-repeat,
+      var(--solid-canvas);
     flex-direction: column;
     gap: 9px;
     font-size: 12px;
@@ -2557,7 +2590,8 @@ footer {
   .panel,
   .pokemon-card,
   .modal,
-  .mobile-result {
+  .mobile-result,
+  .topbar {
     background: var(--solid-surface);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
@@ -2570,7 +2604,8 @@ footer {
   .panel,
   .pokemon-card,
   .modal,
-  .mobile-result {
+  .mobile-result,
+  .topbar {
     background: var(--solid-surface);
   }
 }

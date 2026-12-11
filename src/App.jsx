@@ -2289,7 +2289,7 @@ export default function App() {
                   </div>
                   <div className="status-line">
                     <span>软件版本</span>
-                    <b>1.4.1</b>
+                    <b>1.4.2</b>
                   </div>
                   <div className="status-line">
                     <span>游戏版本 / 排位规则</span>
