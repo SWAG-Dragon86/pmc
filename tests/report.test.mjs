@@ -51,8 +51,9 @@ test('Web 1.4.3 is separate from the unchanged Android 1.4.1 package',()=>{
  assert.doesNotMatch(report,/PMC 1\.4\.[012]/);
 });
 
-test('Calculator clearly states its one-turn boundary',()=>{
- const app=readFileSync('src/App.jsx','utf8');
- assert(app.includes('只计算当前一回合'));
- assert(app.includes('不继承上一回合状态，也不模拟下一回合触发'));
+test('Exported report clearly states its one-turn boundary',()=>{
+ const s=defaultScene(c);
+ const report=buildReport(s,simulateTurn(s,c),c).map(row=>row.text).join('\n');
+ assert(report.includes('只计算当前一回合'));
+ assert(report.includes('不继承上一回合状态，也不模拟下一回合触发'));
 });

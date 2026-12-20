@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useId, useMemo, useRef, useState, useCallback } from "react";
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState, useCallback } from "react";
 import {
   Swords,
   Library,
@@ -161,52 +161,6 @@ function Badge({ type }) {
   return (
     <span className="type-badge" style={{ "--type": TYPES_COLOR[type] }}>
       {TYPES[type] || type}
-    </span>
-  );
-}
-function HelpTip({ label, children, dropUp = false, alignEnd = false }) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef(null);
-  const buttonRef = useRef(null);
-  const popRef = useRef(null);
-  const tipId = useId();
-  useEffect(() => {
-    if (!open) return undefined;
-    popRef.current?.focus();
-    const onKey = (event) => {
-      if (event.key === "Escape") {
-        setOpen(false);
-        buttonRef.current?.focus();
-      }
-    };
-    const onPointer = (event) => {
-      if (!ref.current?.contains(event.target)) setOpen(false);
-    };
-    document.addEventListener("keydown", onKey);
-    document.addEventListener("pointerdown", onPointer);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.removeEventListener("pointerdown", onPointer);
-    };
-  }, [open]);
-  return (
-    <span className={`help-tip${dropUp ? " drop-up" : ""}${alignEnd ? " align-end" : ""}`} ref={ref}>
-      <button
-        type="button"
-        ref={buttonRef}
-        className="help-tip-button"
-        aria-label={label}
-        aria-expanded={open}
-        aria-controls={tipId}
-        onClick={() => setOpen((value) => !value)}
-      >
-        <span aria-hidden="true">?</span>
-      </button>
-      {open && (
-        <span id={tipId} ref={popRef} role="note" tabIndex={-1} className="help-tip-popover">
-          {children}
-        </span>
-      )}
     </span>
   );
 }
@@ -638,14 +592,6 @@ function PokemonCard({
           <div className="moves-heading">
             <h3>
               招式
-              <HelpTip label="补充说明">
-                <span>{preview ? "对选中目标 · 单招试算" : "启用试算后显示伤害"}</span>
-                {results.some((row) => row?.spread) && <span>分散修正</span>}
-                {build.moves.includes("suckerpunch") && <span>按成功出招试算</span>}
-                {index === 3 && !build.actionEnabled && (
-                  <span>此位置不主动出招。它的在场、守住与被动特性仍会影响范围伤害。</span>
-                )}
-              </HelpTip>
             </h3>
           </div>
           <div className="move-list">
@@ -920,7 +866,7 @@ function OpenTeamsPage({ builds, setBuilds, scene, setScene, setPage, notify, fe
   };
   return <>
     <div className="page-heading open-teams-heading">
-      <div><h1>公开阵容<HelpTip label="补充说明">只收录《宝可梦冠军》赛制；内置完整66点配置，可离线查看、保存和载入。</HelpTip></h1></div>
+      <div><h1>公开阵容</h1></div>
       <div className="open-team-count"><b>{feed.teams.length}</b><span>公开阵容 · 离线可看</span></div>
     </div>
     <section className="panel open-team-toolbar">
@@ -973,7 +919,7 @@ function OpenTeamsPage({ builds, setBuilds, scene, setScene, setPage, notify, fe
       })}
       {!teams.length&&<section className="panel empty-state"><Trophy size={30}/><h2>没有找到阵容</h2><p>换一个选手、比赛名称或宝可梦名称试试。</p></section>}
     </div>
-    <section className="panel open-team-sources"><div><b>数据来源</b><HelpTip label="补充说明"><span>队伍快照 {feed.meta.updatedAt} · 每天检查公开来源；打开 PMC 时自动检查，也可手动更新。</span><span>只收录《宝可梦冠军》已实装、配置完整且可校验的队伍。断网仍可查看已有阵容；已保存的配置不会被更新覆盖。</span></HelpTip></div><div>{feed.meta.sources?.map(source=><a key={source.name} href={source.url} target="_blank" rel="noopener noreferrer" title={source.role}>{source.name}<ArrowUpRight size={12}/></a>)}</div></section>
+    <section className="panel open-team-sources"><div><b>数据来源</b></div><div>{feed.meta.sources?.map(source=><a key={source.name} href={source.url} target="_blank" rel="noopener noreferrer" title={source.role}>{source.name}<ArrowUpRight size={12}/></a>)}</div></section>
   </>;
 }
 
@@ -986,7 +932,7 @@ function TeamBuilderPage({draft,setDraft,builds,savedTeams,setSavedTeams,threats
   const setMember=(index,next)=>{if(locks[index])return;setDraft(current=>({...current,members:current.members.map((member,i)=>i===index?next:member)}));setThreats(null);};
   const check=()=>{try{const result=analyzeTeam(draft.members,catalog);setThreats(result);return result;}catch(error){notify(error.message);return null;}};
   return <>
-    <div className="page-heading"><div><h1>我的队伍<HelpTip label="补充说明">配置六只宝可梦，查看可能难处理的已实装对手。</HelpTip></h1></div><button className="button" disabled={locks.some(Boolean)} onClick={()=>{setDraft(freshTeam());setThreats(null);}}><Plus size={16}/>新队伍</button></div>
+    <div className="page-heading"><div><h1>我的队伍</h1></div><button className="button" disabled={locks.some(Boolean)} onClick={()=>{setDraft(freshTeam());setThreats(null);}}><Plus size={16}/>新队伍</button></div>
     <TeamImageImport catalog={catalog} language={language} disabled={locks.some(Boolean)} onImport={members=>{setDraft(current=>({...current,members}));setThreats(null);notify('截图队伍已载入当前编辑区');}}/>
     <div className="team-share-toolbar"><ShareButton kind="team" value={draft} language={language} onShare={onShare}/></div>
     <section className="panel team-builder-head"><label>队伍名称<input maxLength={80} value={draft.name} onChange={event=>setDraft(current=>({...current,name:event.target.value}))}/></label><div className="team-builder-actions"><button className="button" onClick={()=>{const result=check();if(result)notify(`已分析 ${catalog.pokemon.length} 个已实装形态`);}}><Target size={16}/>分析弱点</button><button className="button primary" onClick={()=>{if(!check())return;const saved={...clone(draft),name:draft.name.trim()||'我的队伍'};setSavedTeams(current=>current.some(team=>team.id===saved.id)?current.map(team=>team.id===saved.id?saved:team):[...current,saved]);notify('我的队伍已保存到本机');}}><Save size={16}/>保存队伍</button></div></section>
@@ -1005,7 +951,7 @@ function TeamBuilderPage({draft,setDraft,builds,savedTeams,setSavedTeams,threats
         </div>
       </details>;
     })}</div>
-    {threats&&<section className="panel team-threat-section"><div className="section-title"><h2>潜在难处理的宝可梦<HelpTip label="补充说明">对手配置未知 · 按可能风险排序。综合你队伍的招式、属性、特性、道具和速度，以及对手可学招式分析。对手实际配招与努力值可能改变结果。</HelpTip></h2></div><div className="team-threat-list">{threats.length?threats.map(row=><article key={row.id}><Sprite species={row.id} small/><div><h3>{row.name}</h3>{row.reasons.map(reason=><p key={reason}>{reason}</p>)}</div></article>):<p className="hint">没有发现达到当前提示阈值的明显风险；这不代表没有不利对局。</p>}</div></section>}
+    {threats&&<section className="panel team-threat-section"><div className="section-title"><h2>潜在难处理的宝可梦</h2></div><div className="team-threat-list">{threats.length?threats.map(row=><article key={row.id}><Sprite species={row.id} small/><div><h3>{row.name}</h3>{row.reasons.map(reason=><p key={reason}>{reason}</p>)}</div></article>):<p className="hint">没有发现达到当前提示阈值的明显风险；这不代表没有不利对局。</p>}</div></section>}
     <section className="panel team-saved-section"><div className="section-title"><h2>已保存队伍</h2><span>{savedTeams.length} 支 · 存在本机，可随完整备份导出</span></div>{savedTeams.length===0?<p className="hint">保存后可在这里载入队伍继续编辑。</p>:<div className="team-saved-list">{savedTeams.map(team=><div key={team.id}><span><b>{team.name}</b><small>{team.members.map(member=>pMap[member.species]?.zh||member.species).join(' · ')}</small></span><ShareButton kind="team" value={team} language={language} onShare={onShare}/><button className="button" disabled={locks.some(Boolean)} onClick={()=>{setDraft(clone(team));setThreats(null);}}>载入</button><button className="icon-button" aria-label={`删除${team.name}`} onClick={()=>{if(confirm(`删除队伍“${team.name}”？`))setSavedTeams(current=>current.filter(value=>value.id!==team.id));}}><Trash2 size={16}/></button></div>)}</div>}</section>
   </>;
 }
@@ -1504,29 +1450,30 @@ export default function App() {
               </button>
             ))}
           </nav>
-          <div
-            className="connection"
-            title={offlineReady ? "本机离线资源已就绪" : "正在使用本地预览"}
-          >
-            {online ? <Wifi size={15} /> : <CloudOff size={15} />}
-            <span>
-              {online ? (offlineReady ? "离线已就绪" : "本地预览") : "离线模式"}
-            </span>
+          <div className="topbar-tools">
+            <div
+              className="connection"
+              title={offlineReady ? "本机离线资源已就绪" : "正在使用本地预览"}
+            >
+              {online ? <Wifi size={15} /> : <CloudOff size={15} />}
+              <span>
+                {online ? (offlineReady ? "离线已就绪" : "本地预览") : "离线模式"}
+              </span>
+            </div>
+            <label className="language-control">
+              <Globe2 size={15} aria-hidden="true" />
+              <select aria-label={{zhHans:'界面语言',zhHant:'介面語言',ja:'表示言語',ko:'표시 언어',en:'Interface language'}[language]} value={language} onChange={event=>setLanguage(event.target.value)}>
+                {LANGUAGES.map(([id,label])=><option key={id} value={id}>{label}</option>)}
+              </select>
+            </label>
+            <button type="button" className="icon-button sharing-import-trigger" title={shareText('import',language)} aria-label={shareText('import',language)}
+              onClick={()=>setSharingImport(true)}><QrCode size={19}/></button>
           </div>
-          <label className="language-control">
-            <Globe2 size={15} aria-hidden="true" />
-            <select aria-label={{zhHans:'界面语言',zhHant:'介面語言',ja:'表示言語',ko:'표시 언어',en:'Interface language'}[language]} value={language} onChange={event=>setLanguage(event.target.value)}>
-              {LANGUAGES.map(([id,label])=><option key={id} value={id}>{label}</option>)}
-            </select>
-          </label>
-          <button type="button" className="icon-button sharing-import-trigger" title={shareText('import',language)} aria-label={shareText('import',language)}
-            onClick={()=>setSharingImport(true)}><QrCode size={19}/></button>
         </header>
         <div className="data-notice">
           <Info size={16} />
           <span>
             <b>社区数据预览</b>
-            <HelpTip label="补充说明">游戏补丁版本尚未核实，试算结果仅供核对。</HelpTip>
           </span>
           <button onClick={() => setPage("settings")}>
             数据说明 <ArrowUpRight size={14} />
@@ -1573,7 +1520,7 @@ export default function App() {
         <main>
           {page === "calc" && (
             <>
-              <div className="page-heading">
+              <div className="page-heading workspace-heading">
                 <div>
                   <h1
                     className="custom-heading"
@@ -1689,7 +1636,6 @@ export default function App() {
                   <div className="section-title">
                     <h2>
                       配置独立比较
-                      <HelpTip label="补充说明">所选配置分别攻击同一目标，不视为同时上场；比较数量不限两只。</HelpTip>
                     </h2>
                     <button
                       className="button"
@@ -1758,7 +1704,6 @@ export default function App() {
                 <div>
                   <h1>
                     配置库
-                    <HelpTip label="补充说明">保存不同配点，不限六只。重名配置也会分别保留。</HelpTip>
                   </h1>
                 </div>
                 <div className="page-actions">
@@ -1960,7 +1905,6 @@ export default function App() {
                 <div>
                   <h1>
                     已存场景
-                    <HelpTip label="补充说明">保留保存当时的配置，计算规则随数据更新。</HelpTip>
                   </h1>
                 </div>
                 <button className="button" onClick={exportAll}>
@@ -2053,13 +1997,12 @@ export default function App() {
                 <div>
                   <h1>
                     设置
-                    <HelpTip label="补充说明">外观和数据保存在本机，不需要账号。</HelpTip>
                   </h1>
                 </div>
               </div>
               <ShareBallSettings value={shareBall} onChange={chooseShareBall} language={language}/>
               <section className="panel settings-card alias-settings">
-                <h2>自定义搜索别称<HelpTip label="补充说明">给宝可梦、招式或道具添加熟悉的叫法，搜索时使用，正式名称保持不变。</HelpTip></h2>
+                <h2>自定义搜索别称</h2>
                 <div className="alias-form">
                   <FieldSelect label="类型" value={aliasType} onChange={v=>{setAliasType(v);setAliasTarget('');}} options={[["pokemon","宝可梦"],["move","招式"],["item","道具"]]}/>
                   <SelectSearch label="选择要绑定别称的对象" options={aliasType==='pokemon'?catalog.pokemon:aliasType==='item'?itemSearchOptions(language).filter(item=>item.name):Object.values(catalog.moves)} value={aliasTarget} onChange={setAliasTarget} species={aliasType==='pokemon'}/>
@@ -2136,7 +2079,7 @@ export default function App() {
                   </button>
                 </section>
                 <section className="panel settings-card">
-                  <h2>外观<HelpTip label="补充说明"><span>玻璃面板随主题调整，背景保持固定。</span><span>按屏幕方向自动切换，旋转屏幕也会切换。只设置一张时，两种方向共用；两张都未设置时使用默认背景。不同尺寸会居中裁剪。</span><span>PNG / JPG / WebP，每张最大 12 MB。图片只保存在本机。</span></HelpTip></h2>
+                  <h2>外观</h2>
                   {isAndroidApp&&<FieldSelect label="APP 屏幕方向" value={screenMode} onChange={v=>{setScreenMode(v);globalThis.PMCAndroid?.setScreenMode?.(v);}} options={[["auto","跟随手机旋转"],["portrait","竖屏"],["landscape","横屏"]]}/>}
                   <div className="theme-options">
                     {[
@@ -2218,7 +2161,7 @@ export default function App() {
                   </div>
                 </section>
                 <section className="panel settings-card">
-                  <h2>安装与备份<HelpTip label="补充说明">{isAndroidApp ? "卸载或清除应用数据会丢失记录。覆盖安装同签名新版可保留记录；更新和换机前仍建议导出备份。" : "卸载或清理浏览器数据可能丢失记录。换设备前请导出备份。"}</HelpTip></h2>
+                  <h2>安装与备份</h2>
                   <p>{isAndroidApp ? "安卓离线版 1.4.1 · 数据与图片已内置。网页版记录请先导出，再在这里导入。" : "本地数据不会自动同步到其他设备。"}</p>
                   <div className="status-line">
                     <span>离线资源</span>
@@ -2270,7 +2213,7 @@ export default function App() {
                   </button>
                 </section>
                 <section className="panel settings-card data-card">
-                  <h2>数据与计算边界<HelpTip label="补充说明"><span>{catalog.meta.label}</span><span>本计算器只计算当前一回合，不继承上一回合状态，也不模拟下一回合触发。单招试算使用冠军专用引擎。回合计算尚未覆盖全部特殊招式、特性、道具、开局触发与回合末效果；复杂场景会提示限制。剧毒当前按第一回合处理。请勿据此认定游戏内击倒概率。</span></HelpTip></h2>
+                  <h2>数据与计算边界</h2>
                   <p>
                     {catalog.meta.label}
                   </p>
