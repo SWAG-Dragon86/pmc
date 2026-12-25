@@ -35,6 +35,18 @@ test('English UI text covers every existing phrase without Chinese fallback',()=
   assert.ok(ENGLISH_UI.every(value=>value&&!/[\u3400-\u9fff]/u.test(value)));
   assert.equal(translateText('我的队伍','en'),'My Team');
   assert.equal(translateText('此形态图片待补充','en'),'Image pending for this form');
+  assert.equal(translateText('自动天气：无天气；自动场地：无场地。开局只比较性格、能力点及道具后的速度。','en'),'Automatic weather: No weather; Automatic terrain: No terrain. Entry order compares Speed after Nature, Stat Points, and Item.');
+  assert.equal(translateText('认真（无增减）','en'),'Serious (Neutral)');
+  assert.equal(translateText('内敛（特攻↑、攻击↓）','en'),'Modest (Sp. Atk↑, Attack↓)');
+  assert.equal(translateText('Share / export · 风妖精 · Test','en'),'Share / export · Whimsicott · Test');
+  assert.equal(translateText('Champions 1.3.0 · 排位规则 M-D（预览）','en'),'Champions 1.3.0 · Ranked rules M-D (preview)');
+  assert.equal(translateText('官方公告 / ','en').includes('官方'),false);
+  assert.equal(/[\u4e00-\u9fff；。，、：！？（）【】]/u.test(translateText('推荐只比较选中目标','en')),false);
+  assert.equal(translateText('已分析 381 个已实装形态','en'),'Analyzed 381 available forms');
+  assert.equal(translateText('比较与集火目标','en'),'Compare and focus-fire target');
+  assert.equal(translateText('我方隐形岩','en'),'Our side Stealth Rock');
+  assert.equal(translateText('对方撒菱层数','en'),'Opponent Spikes layers');
+  assert.equal(translateText('我方场上','en'),'Our side of the field');
   assert.equal(localizedName('pokemon','tyranitar','en'),'Tyranitar');
   assert.equal(localizedName('moves','expandingforce','en'),'Expanding Force');
   assert.equal(localizedName('items','tangaberry','en'),'Tanga Berry');

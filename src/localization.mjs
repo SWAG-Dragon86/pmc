@@ -353,6 +353,9 @@ export function translateText(value,language){
       [/^载入(\d+)号配置$/,match=>`Load build for slot ${match[1]}`],
       [/^保存(\d+)号配置$/,match=>`Save build for slot ${match[1]}`],
       [/^载入(.+)到计算位置$/,match=>`Load ${translateText(match[1],'en')} into a battle slot`],
+      [/^我方(隐形岩|撒菱层数|黏黏网)$/,match=>`Our side ${translateText(match[1],'en')}`],
+      [/^对方(隐形岩|撒菱层数|黏黏网)$/,match=>`Opponent ${translateText(match[1],'en')}`],
+      [/^(.+)搜索$/,match=>`Search ${translateText(match[1],'en')}`],
     ];
     for(const [pattern,render] of patterns){const match=source.match(pattern);if(match)return leading+render(match)+trailing;}
   }
@@ -364,11 +367,41 @@ export function translateText(value,language){
   }
   const direct=exact.get(source)?.[index]||nameMap.get(source)?.[language]||(language==='en'?ENGLISH_EXTRA[source]:null);
   if(direct)return leading+direct+trailing;
+  if(language==='en'){
+    const weather=source.match(/^(自动|手动)天气：(.+)；(自动|手动)场地：(.+)。开局只比较性格、能力点及道具后的速度。$/);
+    if(weather){
+      const weatherMode=weather[1]==='自动'?'Automatic weather':'Manual weather';
+      const terrainMode=weather[3]==='自动'?'Automatic terrain':'Manual terrain';
+      return leading+`${weatherMode}: ${translateText(weather[2],'en')}; ${terrainMode}: ${translateText(weather[4],'en')}. Entry order compares Speed after Nature, Stat Points, and Item.`+trailing;
+    }
+  }
   let output=source;
-  for(const row of replacements)if(row[0].length>1&&output.includes(row[0]))output=output.replaceAll(row[0],row[index]);
-  if(language==='en')for(const [from,to] of englishReplacements)if(output.includes(from))output=output.replaceAll(from,to);
-  for(const [from,translations] of nameReplacements)if(output.includes(from))output=output.replaceAll(from,translations[language]||from);
+  const fragments=[];
+  for(const row of replacements)if(row[0].length>1)fragments.push([row[0],row[index],0]);
+  if(language==='en')for(const [from,to] of englishReplacements)if(from.length>1)fragments.push([from,to,0]);
+  for(const [from,translations] of nameReplacements)fragments.push([from,translations[language]||from,1]);
+  fragments.sort((a,b)=>b[0].length-a[0].length||a[2]-b[2]);
+  for(const [from,to] of fragments)if(output.includes(from))output=output.replaceAll(from,to);
+  if(language==='en')output=normalizeEnglishPunctuation(output);
   return leading+(language==='zhHant'&&toTraditional?toTraditional(output):output)+trailing;
+}
+function normalizeEnglishPunctuation(text){
+  return text
+    .replaceAll('；','; ')
+    .replaceAll('。','. ')
+    .replaceAll('，',', ')
+    .replaceAll('、',', ')
+    .replaceAll('：',': ')
+    .replaceAll('！','! ')
+    .replaceAll('？','? ')
+    .replaceAll('（',' (')
+    .replaceAll('）',')')
+    .replaceAll('【','[')
+    .replaceAll('】',']')
+    .replace(/[ \t]{2,}/g,' ')
+    .replace(/ +([,.;:!?)\]])/g,'$1')
+    .replace(/([(\[]) +/g,'$1')
+    .trim();
 }
 export function localizedName(kind,id,language){if(language==='en')return englishNames[kind]?.get(id)||null;const entry=names[kind]?.[id];return language==='zhHans'?null:entry?.[language]||null;}
 

@@ -2564,7 +2564,14 @@ footer {
   }
 }
 .legacy-opening-notice { grid-column: 1 / -1; padding: 16px; border: 1px solid #b87931; border-radius: 12px; }
-.weather-readout { margin-top: 14px; }
+.weather-readout { margin-top: 14px; overflow-wrap: anywhere; }
+html[lang="en"] .nav-item {
+  gap: 6px;
+  padding-inline: 10px;
+}
+html[lang="en"] .topbar nav {
+  flex-wrap: nowrap;
+}
 .hazard-options .field-select { margin-top: 12px; }
 .settings-card > .field-select { margin: 14px 0; }
 /* Phone landscape: real side-by-side cards, not only a background swap. */
@@ -2858,6 +2865,31 @@ footer {
 }
 @media (max-width: 600px) {
   .topbar nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+/* English labels are wider; keep the six desktop items on one row. */
+@media (min-width: 1321px) and (max-width: 1620px) {
+  html[lang="en"] .topbar {
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  html[lang="en"] .topbar-tools { grid-column: 2; grid-row: 1; }
+  html[lang="en"] .topbar nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 4px;
+  }
+  html[lang="en"] .nav-item {
+    min-width: 0;
+    padding-inline: 6px;
+    white-space: nowrap;
+    text-align: center;
+  }
+}
+@media (min-width: 1621px) {
+  html[lang="en"] .topbar nav { flex-wrap: nowrap; }
+  html[lang="en"] .nav-item { white-space: nowrap; }
 }
 @media (max-width: 440px) {
   .battlefield .field-grid > .field-select { grid-column: 1 / -1; }
