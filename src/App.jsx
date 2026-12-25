@@ -782,7 +782,7 @@ function Battlefield({ scene, onChange }) {
           onChange={(v) => set("gravity", v)}
         />
       </div>
-      <p className="hint weather-readout">{field.weatherMode==='manual'||(!field.weatherMode&&field.weather)?`手动天气：${WEATHER_NAMES[field.weather]}`:`自动天气：${openingWeather}`}；{field.terrainMode==='manual'||(!field.terrainMode&&field.terrain)?`手动场地：${TERRAIN_NAMES[field.terrain]}`:`自动场地：${openingTerrain}`}。开局只比较性格、能力点及道具后的速度。</p>
+      <p className="hint weather-readout">{`${field.weatherMode==='manual'||(!field.weatherMode&&field.weather)?`手动天气：${WEATHER_NAMES[field.weather]}`:`自动天气：${openingWeather}`}；${field.terrainMode==='manual'||(!field.terrainMode&&field.terrain)?`手动场地：${TERRAIN_NAMES[field.terrain]}`:`自动场地：${openingTerrain}`}。开局只比较性格、能力点及道具后的速度。`}</p>
       {commanderNotes.map(note=><p className="hint weather-readout" key={note}>{note}</p>)}
       <details className="field-details hazard-options">
         <summary>入场钉子（当前 HP 为吃钉前） <ChevronDown size={15}/></summary>
@@ -935,7 +935,7 @@ function TeamBuilderPage({draft,setDraft,builds,savedTeams,setSavedTeams,threats
     <div className="page-heading"><div><h1>我的队伍</h1></div><button className="button" disabled={locks.some(Boolean)} onClick={()=>{setDraft(freshTeam());setThreats(null);}}><Plus size={16}/>新队伍</button></div>
     <TeamImageImport catalog={catalog} language={language} disabled={locks.some(Boolean)} onImport={members=>{setDraft(current=>({...current,members}));setThreats(null);notify('截图队伍已载入当前编辑区');}}/>
     <div className="team-share-toolbar"><ShareButton kind="team" value={draft} language={language} onShare={onShare}/></div>
-    <section className="panel team-builder-head"><label>队伍名称<input maxLength={80} value={draft.name} onChange={event=>setDraft(current=>({...current,name:event.target.value}))}/></label><div className="team-builder-actions"><button className="button" onClick={()=>{const result=check();if(result)notify(`已分析 ${catalog.pokemon.length} 个已实装形态`);}}><Target size={16}/>分析弱点</button><button className="button primary" onClick={()=>{if(!check())return;const saved={...clone(draft),name:draft.name.trim()||'我的队伍'};setSavedTeams(current=>current.some(team=>team.id===saved.id)?current.map(team=>team.id===saved.id?saved:team):[...current,saved]);notify('我的队伍已保存到本机');}}><Save size={16}/>保存队伍</button></div></section>
+    <section className="panel team-builder-head"><label>队伍名称<input maxLength={80} value={draft.name==='我的队伍'?translateText(draft.name,language):draft.name} onChange={event=>setDraft(current=>({...current,name:event.target.value}))}/></label><div className="team-builder-actions"><button className="button" onClick={()=>{const result=check();if(result)notify(`已分析 ${catalog.pokemon.length} 个已实装形态`);}}><Target size={16}/>分析弱点</button><button className="button primary" onClick={()=>{if(!check())return;const saved={...clone(draft),name:draft.name.trim()||'我的队伍'};setSavedTeams(current=>current.some(team=>team.id===saved.id)?current.map(team=>team.id===saved.id?saved:team):[...current,saved]);notify('我的队伍已保存到本机');}}><Save size={16}/>保存队伍</button></div></section>
     <div className="team-member-grid">{draft.members.map((member,index)=>{
       const pokemon=pMap[member.species],points=Object.values(member.points).reduce((sum,value)=>sum+value,0),locked=locks[index];
       const update=(key,value)=>setMember(index,{...member,[key]:value});
@@ -2020,11 +2020,11 @@ export default function App() {
                     <input
                       aria-label="自定义文字"
                       maxLength={80}
-                      value={heading.text}
+                      value={heading.text===DEFAULT_HEADING.text?translateText(heading.text,language):heading.text}
                       onChange={(e) =>
                         setHeading({ ...heading, text: e.target.value })
                       }
-                      placeholder={DEFAULT_HEADING.text}
+                      placeholder={translateText(DEFAULT_HEADING.text, language)}
                     />
                   </label>
                   <label className="heading-field">
